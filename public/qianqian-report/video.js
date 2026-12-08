@@ -8,14 +8,14 @@
  function create(src,cls){const video=document.createElement('video');video.src=src;video.className=cls;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto';video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');return video;}
  function decoded(video,timeout=2000){
   if(video.readyState>=2)return Promise.resolve(true);
-  return new Promise(resolve=>{let timer;const finish=ok=>{clearTimeout(timer);video.removeEventListener('loadeddata',ready);video.removeEventListener('error',error);resolve(ok);};const ready=()=>finish(true),error=()=>finish(false);video.addEventListener('loadeddata',ready,{once:true});video.addEventListener('error',error,{once:true});timer=setTimeout(error,timeout);video.load();});
+  return new Promise(resolve=>{let timer;const finish=ok=>{clearTimeout(timer);video.removeEventListener('loadeddata',ready);video.removeEventListener('error',error);resolve(ok);};const ready=()=>finish(true),error=()=>finish(false);video.addEventListener('loadeddata',ready,{once:true});video.addEventListener('error',error,{once:true});timer=setTimeout(error,timeout);});
  }
  function painted(video){return new Promise(resolve=>{let done=false;const timer=setTimeout(()=>{done=true;resolve();},150);if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(()=>{if(!done){clearTimeout(timer);resolve();}});else requestAnimationFrame(()=>{clearTimeout(timer);resolve();});});}
  function scene(index){
   const entry=config.scenes[String(index+1)];if(!entry)return null;
   let item=scenes.get(index);if(item?.src===entry.src)return item;
   if(item){item.video.pause();item.video.remove();}
-  const video=create(entry.src,'scene-video');video.loop=entry.loop!==false;video.poster=pages[index].querySelector('.background').src;video.dataset.ready='false';video.addEventListener('error',()=>video.dataset.ready='false');pages[index].querySelector('.background').after(video);item={src:entry.src,video};scenes.set(index,item);return item;
+  const video=create(entry.src,'scene-video');video.loop=entry.loop!==false;video.poster=pages[index].querySelector('.background').src;video.dataset.ready='false';video.addEventListener('loadeddata',()=>{if(index===current&&allowed())activate(index);});video.addEventListener('canplay',()=>{if(index===current&&allowed()&&video.paused)activate(index);});video.addEventListener('error',()=>video.dataset.ready='false');pages[index].querySelector('.background').after(video);item={src:entry.src,video};scenes.set(index,item);return item;
  }
  function prune(){
   scenes.forEach((item,i)=>{if(Math.abs(i-current)>1){item.video.pause();item.video.removeAttribute('src');item.video.load();item.video.remove();scenes.delete(i);}});

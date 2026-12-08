@@ -16,7 +16,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import styles from "./app-showcase.module.css";
 import Image from "next/image";
 
@@ -57,8 +57,11 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   const frame = useRef<HTMLIFrameElement>(null);
   const clearInteraction = useRef<() => void>(() => {});
   const advanceCase = useRef(onCaseChange);
-  advanceCase.current = onCaseChange;
-  const [loaded, setLoaded] = useState(false);
+  useEffect(() => { advanceCase.current = onCaseChange; }, [onCaseChange]);
+  const [loaded, setLoaded] = useState(index === 0);
+  const [frameReady, setFrameReady] = useState(false);
+  const [retryAvailable, setRetryAvailable] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const introDone = useIntroDone();
   const isNearby = useInView(frame, { margin: "1200px 0px" });
   const wasVisible = useRef(false);
@@ -67,12 +70,14 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   const resetCase = () => {
     if (!needsReset.current) return;
     needsReset.current = false;
+    setFrameReady(false);
+    clearInteraction.current();
     setLoaded(false);
   };
   const syncPlayback = () => {
     const child = frame.current?.contentWindow as DemoWindow | null;
-    if (!child) return;
-    const visible = introDone && active && isInView;
+    if (!child || !frame.current?.contentDocument) return;
+    const visible = introDone && active && isInView && !document.hidden;
     child.RecapMusic?.setActive(visible);
     child.MapReportVideo?.setActive(visible);
     child.VideoStory?.setActive?.(visible);
@@ -92,14 +97,26 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   // The first story is part of Loading. Prepare the other covers ahead of scroll,
   // staggered after entry so their downloads do not compete with the first view.
   useEffect(() => {
-    if (index === 0 || active && isNearby) setLoaded(true);
-  }, [index, active, isNearby]);
+    if (!active || !isNearby || loaded) return;
+    const timer = window.setTimeout(() => setLoaded(true), 0);
+    return () => window.clearTimeout(timer);
+  }, [active, isNearby, loaded]);
   useEffect(() => {
     if (!introDone || index === 0) return;
     const timer = window.setTimeout(() => setLoaded(true), index * 700);
     return () => window.clearTimeout(timer);
   }, [introDone, index]);
-  useEffect(syncPlayback, [active, isInView, loaded, introDone]);
+  const onPlaybackChange = useEffectEvent(syncPlayback);
+  useEffect(() => {
+    const timer = window.setTimeout(() => onPlaybackChange(), 0);
+    return () => window.clearTimeout(timer);
+  }, [active, isInView, loaded, introDone]);
+  useEffect(() => {
+    const resume = () => onPlaybackChange();
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", resume);
+    return () => { document.removeEventListener("visibilitychange", resume); window.removeEventListener("online", resume); };
+  }, []);
   useEffect(() => () => clearInteraction.current(), []);
   const connectInteraction = () => {
     clearInteraction.current();
@@ -233,7 +250,7 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   };
   const onFrameLoad = () => {
     const child = frame.current?.contentWindow as DemoWindow | null;
-    if (!child || child.location.href === "about:blank") return;
+    if (!child || !frame.current?.contentDocument || child.location.href === "about:blank") return;
     syncPlayback();
     connectInteraction();
     void child.VideoStory?.prepareCover?.();
@@ -253,10 +270,25 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
       if (frame.current?.contentDocument === doc) markPageReady("first-case");
     });
   };
-  // A cached iframe may finish loading before React attaches its onLoad handler.
+  const onDocumentReady = useEffectEvent(onFrameLoad);
+  // Bind at DOM readiness: the load event can wait indefinitely for slow media.
+  // Recheck on every mount/reload, including returning to a previously unloaded case.
   useEffect(() => {
-    if (frame.current?.contentDocument?.readyState === "complete") onFrameLoad();
-  }, [loaded]);
+    if (!loaded) return;
+    let connected: Document | null = null;
+    const check = () => {
+      const child = frame.current?.contentWindow as DemoWindow | null;
+      const doc = frame.current?.contentDocument;
+      if (!doc || !child || child.location.href === "about:blank" || doc.readyState === "loading") return;
+      if (connected !== doc) { connected = doc; onDocumentReady(); }
+      const page = doc.querySelector<HTMLElement>("#cover, .story-page:not([hidden]), .scene:not([hidden]), .page:not([hidden])");
+      const image = page?.querySelector<HTMLImageElement>(".backdrop, .artwork, .background");
+      if (page && image?.complete && image.naturalWidth > 0) { setFrameReady(true); window.clearInterval(timer); }
+    };
+    const timer = window.setInterval(check, 250);
+    const retry = window.setTimeout(() => setRetryAvailable(true), 12000);
+    return () => { window.clearInterval(timer); window.clearTimeout(retry); };
+  }, [loaded, reloadKey]);
   return (
     <motion.div
       className="absolute inset-0"
@@ -271,13 +303,18 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     >
       <iframe
         ref={frame}
-        src={loaded ? CASES[index].src : undefined}
+        src={loaded ? `${CASES[index].src}${reloadKey ? `?retry=${reloadKey}` : ""}` : undefined}
         title={CASES[index].label}
         className="absolute inset-0 h-full w-full border-0 bg-[#0a1b4a]"
         loading="eager"
-        allow="fullscreen"
+        allow="autoplay; fullscreen"
         onLoad={onFrameLoad}
       />
+      {!frameReady && <div data-case-loading className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#0a1b4a] text-white" role="status">
+        <span className="size-6 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
+        <p className="text-sm">正在准备案例…</p>
+        {retryAvailable && <button type="button" className="text-sm underline underline-offset-4" onClick={() => { setFrameReady(false); setRetryAvailable(false); setReloadKey(key => key + 1); }}>重新加载</button>}
+      </div>}
     </motion.div>
   );
 }

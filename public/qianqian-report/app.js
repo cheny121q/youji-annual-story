@@ -45,7 +45,7 @@
   // Hide text before exposing the destination scene, including media waits.
   incoming.classList.add('is-entering');
   // Await only required artwork; static scenes do not wait for a video clock.
-  const bg=incoming.querySelector('.background');if(!bg.complete){try{await bg.decode();}catch{}}
+  const bg=incoming.querySelector('.background');bg.loading='eager';if(!bg.complete){try{await Promise.race([bg.decode(),new Promise(resolve=>setTimeout(resolve,4000))]);}catch{}}
   clear();let bridged=false,exits=[];
   const media=window.QianqianVideo;
   if(outgoing&&media?.hasTransition(index,target)){
@@ -63,8 +63,9 @@
   }
   if(outgoing)outgoing.hidden=true;
   exits.forEach(a=>a.cancel());index=target;
-  if(media){await media.activate(target,true);if(bridged)await media.releaseTransition();}
+  // Text and navigation must not wait for a media play promise on a stalled link.
   busy=false;enter(incoming);
+  if(media){void media.activate(target,true);if(bridged)void media.releaseTransition();}
   document.querySelector('#status').textContent=`第 ${index+1} 页，共 8 页：${titles[index][5]}`;
   const nextBg=pages[index+1]?.querySelector('.background');if(nextBg)nextBg.loading='eager';
  }

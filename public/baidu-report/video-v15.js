@@ -62,12 +62,16 @@ window.VideoStory=(()=>{
  function prepareScene(page){
   const clip=config.scenes[String(page)];if(!clip||videos.get(page)?.clip.src===clip.src||pendingScenes.get(page)?.src===clip.src)return;
   const candidate=video(clip.src);candidate.loop=true;pendingScenes.set(page,{src:clip.src,video:candidate});
-  ready(candidate).then(async ok=>{
-   if(pendingScenes.get(page)?.video===candidate)pendingScenes.delete(page);
-   if(!ok||config.scenes[String(page)]?.src!==clip.src){candidate.remove();return;}
-   if(active&&activePage()===page&&!bridge)await candidate.play().catch(()=>{});
+  const commit=()=>{
+   if(pendingScenes.get(page)?.video!==candidate)return;
+   pendingScenes.delete(page);
+   if(config.scenes[String(page)]?.src!==clip.src){candidate.pause();candidate.remove();return;}
    const old=videos.get(page);videos.set(page,{clip,video:candidate});old?.video.pause();old?.video.remove();update();
-  });
+  };
+  // A timeout keeps the static scene visible; it must not discard a slow download.
+  candidate.addEventListener('loadeddata',commit,{once:true});
+  candidate.addEventListener('error',()=>{if(pendingScenes.get(page)?.video===candidate)pendingScenes.delete(page);candidate.remove();},{once:true});
+  if(candidate.readyState>=2)commit();
  }
  function sync(){
   for(const [page,record]of videos){if(!config.scenes[String(page)]){record.video.pause();record.video.remove();videos.delete(page);}}

@@ -138,6 +138,11 @@ interface Picture {
     blocked: boolean;
     active: boolean;
     posterStarted?: number;
+    retryAt?: number;
+    recoveries?: number;
+    lastFrameAt?: number;
+    playedFor?: number;
+    playAttempt?: number;
   };
 }
 
@@ -1284,6 +1289,12 @@ const createRail = (
     const frontMotion = pictures[targetIndex]?.motion;
     const waitForMotion = settings.waitForMotionEnd && frontMotion && !frontMotion.config.pending && !frontMotion.blocked;
     if (autoAdvance) {
+      // Give the front video a chance to move before rotating it away on a slow link.
+      // A failed/blocked clip still has a bounded hold, so the carousel keeps moving.
+      if (frontMotion?.active && !frontMotion.config.pending &&
+          (frontMotion.playedFor ?? 0) < 0.75 && now - (frontMotion.posterStarted ?? now) < 6) {
+        nextStepAt = Math.max(nextStepAt, now + 0.1);
+      }
       if (holding || nextStepAt === 0) nextStepAt = Math.max(nextStepAt, now + interval * (touching || playing ? 0.6 : 1));
       else if (waitForMotion ? frontMotion.video.ended : now >= nextStepAt) {
         nextStepAt = now + interval;
@@ -1323,7 +1334,9 @@ const createRail = (
       const media = picture.motion;
       if (!media) continue;
       const front = index === activeIndex && index === wrap(Math.round(target)) && settled && open === 1;
-      if (front && visible && !reduced && !settings.paused && !media.config.pending && !media.video.getAttribute("src")) {
+      // Warm the destination and following card while the current card is shown.
+      const prepare = index === targetIndex || index === wrap(targetIndex + 1);
+      if (prepare && visible && !reduced && !media.config.pending && !media.video.getAttribute("src")) {
         media.video.preload = "auto";
         media.video.src = media.config.src;
         media.video.load();
@@ -1337,12 +1350,34 @@ const createRail = (
         if (!media.active) {
           media.active = true;
           media.posterStarted = now;
+          media.lastFrameAt = now;
+          media.playedFor = 0;
           if (media.video.readyState >= 1 && media.video.currentTime > 0) media.video.currentTime = 0;
+        }
+        // Interruptions during a card change are transient, not permanent failures.
+        if (now >= (media.retryAt ?? 0)) media.blocked = false;
+        if (now - (media.lastFrameAt ?? now) > 4 && (media.video.error || media.video.readyState >= 2) && (media.recoveries ?? 0) < 2) {
+          media.recoveries = (media.recoveries ?? 0) + 1;
+          media.lastFrameAt = now;
+          media.playAttempt = (media.playAttempt ?? 0) + 1;
+          media.pending = false;
+          media.video.load();
         }
         if (!media.config.pending && media.video.paused && !media.video.ended && !media.pending && !media.blocked) {
           media.pending = true;
-          media.video.play().then(() => { if (!media.active || !visible || doc.hidden || settingsRef.current.reduced || settingsRef.current.paused) media.video.pause(); }).catch(() => { media.blocked = true; }).finally(() => { media.pending = false; schedule(); });
+          const attempt = media.playAttempt = (media.playAttempt ?? 0) + 1;
+          media.video.play().then(() => {
+            if (!media.active || !visible || doc.hidden || settingsRef.current.reduced || settingsRef.current.paused) media.video.pause();
+          }).catch(() => {
+            if (attempt !== media.playAttempt) return;
+            media.blocked = true;
+            media.retryAt = clock() + 1;
+          }).finally(() => {
+            if (attempt === media.playAttempt) media.pending = false;
+            if (!destroyed) schedule();
+          });
         }
+        if (media.blocked || media.pending) busy = true;
       }
       const video = media.video;
       if (media.config.pending && picture.ready && media.title?.complete && media.title.naturalWidth > 0) {
@@ -1355,7 +1390,13 @@ const createRail = (
         }
         if (run && media.config.title?.breathe) busy = true;
       }
-      if (video.currentTime !== media.time) paintMotionVideo(picture);
+      if (video.currentTime !== media.time) {
+        if (run && video.currentTime > media.time && media.time >= 0) {
+          media.playedFor = (media.playedFor ?? 0) + Math.min(video.currentTime - media.time, 0.1);
+          media.lastFrameAt = now;
+        }
+        paintMotionVideo(picture);
+      }
       if (!video.paused) busy = true;
     }
 

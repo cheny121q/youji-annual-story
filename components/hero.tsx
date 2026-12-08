@@ -483,7 +483,7 @@ function IntroLoader({ progress, canSkip, onSkip }: { progress: number; canSkip:
         })}
       </div>
       {canSkip && <button type="button" onClick={onSkip} className="text-muted-foreground absolute bottom-8 left-6 text-sm underline underline-offset-4 sm:left-10">进入网页</button>}
-      <p aria-hidden="true" className="text-foreground absolute right-6 bottom-6 text-[clamp(88px,15vw,200px)] leading-none font-medium tracking-tighter tabular-nums sm:right-10 sm:bottom-10">{progress}</p>
+      <p aria-hidden="true" className="text-foreground absolute right-6 bottom-6 text-[clamp(88px,15vw,200px)] leading-none font-medium tracking-tighter tabular-nums sm:right-10 sm:bottom-10">{progress >= 100 ? "100" : progress.toFixed(1)}</p>
     </motion.div>
   );
 }
@@ -523,12 +523,24 @@ export function Hero(): ReactNode {
     return () => { cancelled = true; window.clearTimeout(escape); window.clearTimeout(viewportCheck); window.removeEventListener("scroll", checkViewport); images.forEach(image => { image.onload = null; image.onerror = null; }); };
   }, []);
 
+  const readiness = useRef(0);
+  useEffect(() => { readiness.current = (settled + Number(graphicsReady) + pageReady) / total; }, [settled, graphicsReady, pageReady, total]);
   useEffect(() => {
     if (revealed) return;
-    const cap = Math.round(((settled + Number(graphicsReady) + pageReady) / total) * 100);
-    const timer = window.setInterval(() => setProgress(value => Math.min(cap, value + 5)), 24);
+    const started = performance.now();
+    // Resource milestones accelerate the estimate; a slow request never freezes it.
+    // The deadline releases the usable page while remaining assets load in place.
+    const timer = window.setInterval(() => {
+      const elapsed = performance.now() - started;
+      if (readiness.current >= 1 || elapsed >= 12000) {
+        setProgress(100);
+        return;
+      }
+      const target = Math.max(readiness.current * 94, 94 * (1 - Math.exp(-elapsed / 5000)));
+      setProgress(value => Math.min(99.9, Math.max(value + 0.05, value + (target - value) * 0.12)));
+    }, 100);
     return () => window.clearInterval(timer);
-  }, [settled, graphicsReady, pageReady, total, revealed]);
+  }, [revealed]);
 
   useEffect(() => {
     if (prefersReducedMotion) { markIntroDone(); return; }
