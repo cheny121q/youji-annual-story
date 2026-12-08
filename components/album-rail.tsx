@@ -944,7 +944,10 @@ const createRail = (
             title = new Image();
             title.onload = () => {
               if (destroyed) return;
-              if (picture.motion) picture.motion.time = -1;
+              if (picture.motion) {
+                picture.motion.time = -1;
+                picture.motion.lastFrameAt = clock();
+              }
               schedule();
             };
             title.onerror = () => {
@@ -1354,6 +1357,10 @@ const createRail = (
           media.playedFor = 0;
           if (media.video.readyState >= 1 && media.video.currentTime > 0) media.video.currentTime = 0;
         }
+        const titleReady = !media.title || media.title.complete && media.title.naturalWidth > 0;
+        // Wait for the title before starting this clock. A slow title must not
+        // consume the clip or make the recovery timer download it repeatedly.
+        if (!titleReady) media.lastFrameAt = now;
         // Interruptions during a card change are transient, not permanent failures.
         if (now >= (media.retryAt ?? 0)) media.blocked = false;
         if (now - (media.lastFrameAt ?? now) > 4 && (media.video.error || media.video.readyState >= 2) && (media.recoveries ?? 0) < 2) {
@@ -1363,7 +1370,7 @@ const createRail = (
           media.pending = false;
           media.video.load();
         }
-        if (!media.config.pending && media.video.paused && !media.video.ended && !media.pending && !media.blocked) {
+        if (titleReady && !media.config.pending && media.video.paused && !media.video.ended && !media.pending && !media.blocked) {
           media.pending = true;
           const attempt = media.playAttempt = (media.playAttempt ?? 0) + 1;
           media.video.play().then(() => {
