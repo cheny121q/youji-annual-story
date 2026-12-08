@@ -12,11 +12,11 @@ const LINES = ["让你的 App，", "快速拥有专属年度总结。"];
 const HEADLINE = LINES.join(" ");
 
 const PRINTS: { src: string; title?: string }[] = [
-  { src: assetPath("/album-covers/wealth-report.png"), title: assetPath("/album-covers/wealth-report-title.png") },
-  { src: assetPath("/album-covers/cinema-report.png"), title: assetPath("/album-covers/cinema-report-title.png") },
-  { src: assetPath("/album-covers/map-footprints.png") },
-  { src: assetPath("/album-covers/little-prince.png") },
-  { src: assetPath("/album-covers/baidu-search.png") },
+  { src: assetPath("/album-covers/wealth-report.webp"), title: assetPath("/album-covers/wealth-report-title.webp") },
+  { src: assetPath("/album-covers/cinema-report.webp"), title: assetPath("/album-covers/cinema-report-title.webp") },
+  { src: assetPath("/album-covers/map-footprints.webp") },
+  { src: assetPath("/album-covers/little-prince.webp") },
+  { src: assetPath("/album-covers/baidu-search.webp") },
 ];
 
 const PRINT_LAYOUT = [

@@ -167,3 +167,16 @@
   min-width: 0;
   white-space: nowrap;
 }
+
+/* Keep this introduction in the same dark palette in both site themes. */
+.intro {
+  --foreground: #f9f9f9;
+  --muted-foreground: #a7a7a7;
+  color: var(--foreground);
+  background: #0a0a0a;
+  padding-top: 40px;
+}
+
+@media (min-width: 640px) {
+  .intro { padding-top: 64px; }
+}

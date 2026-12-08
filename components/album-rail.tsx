@@ -917,7 +917,7 @@ const createRail = (
           video.defaultMuted = true;
           video.loop = false;
           video.playsInline = true;
-          video.preload = "auto";
+          video.preload = "none";
           video.setAttribute("aria-hidden", "true");
           video.dataset.railMotion = item.title ?? String(index);
           video.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
@@ -951,7 +951,7 @@ const createRail = (
           texture.generateMipmaps = false;
           texture.minFilter = THREE.LinearFilter;
           root.append(video);
-          if (!item.motion.pending) video.src = item.motion.src;
+          // The active card attaches its video; hidden covers keep their poster.
         }
       }
       image.onload = () => {
@@ -1219,7 +1219,7 @@ const createRail = (
     for (const picture of pictures) {
       const media = picture.motion;
       if (!media || picture.ready) continue;
-      if (media.config.pending || media.blocked || reduced) paintMotionPoster(picture);
+      if (media.config.pending || media.blocked || reduced || media.video.readyState < 2) paintMotionPoster(picture);
       else paintMotionVideo(picture);
     }
     if (uploadOne()) busy = true;
@@ -1314,6 +1314,11 @@ const createRail = (
       const media = picture.motion;
       if (!media) continue;
       const front = index === activeIndex && index === wrap(Math.round(target)) && settled && open === 1;
+      if (front && visible && !reduced && !settings.paused && !media.config.pending && !media.video.getAttribute("src")) {
+        media.video.preload = "auto";
+        media.video.src = media.config.src;
+        media.video.load();
+      }
       const run = front && visible && !doc.hidden && !reduced && !settings.paused && picture.ready;
       if (!run) {
         media.video.pause();

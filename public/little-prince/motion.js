@@ -185,6 +185,7 @@ function mount({story,pages,layouts,header}){
   function activate(a,b=null){
     const key=`${a}:${b}`;if(key===activeKey)return;activeKey=key;
     window.RecapVideo?.setActive([a,b].filter(i=>i!==null).map(i=>ids[i]));
+    for(const i of [a-1,a])if(ids[i]&&ids[i+1]){window.RecapTransitions?.prepare(ids[i],ids[i+1]);window.RecapTransitions?.prepare(ids[i+1],ids[i]);}
     const set=new Set([a,b].filter(i=>i!==null));
     layers.forEach((l,i)=>{
       const active=i===a,trans=b!==null&&set.has(i),near=Math.abs(i-a)===1;
@@ -223,7 +224,7 @@ function mount({story,pages,layouts,header}){
     if(typeof target==='string')target=ids.indexOf(target);
     if(!Number.isInteger(target)||target<0||target>=pages.length||target===current||transition||loading||document.querySelector('dialog[open]'))return false;
     loading=true;const token=++loadToken;
-    try{const img=layers[target].bg;img.loading='eager';await img.decode();await layers[target].originalReady;await layers[target].videoReady;await window.RecapTransitions?.prepare(ids[current],ids[target]);}
+    try{const img=layers[target].bg;img.loading='eager';await img.decode();await layers[target].originalReady;await window.RecapVideo?.prepare(ids[target]);await layers[target].videoReady;await window.RecapTransitions?.prepare(ids[current],ids[target]);}
     catch(e){loading=false;const status=document.querySelector('#status');status.textContent='画面加载失败，请再次翻页';status.classList.add('show');setTimeout(()=>status.classList.remove('show'),3000);return false;}
     if(token!==loadToken)return false;
     loading=false;seeking=false;const duration=durationFor(current,target);layers[target].mediaOffset=duration*(1-C.stages.entryStart)-mediaLeadFor(current,target,duration);transition={from:current,to:target,elapsed:0,outTime:sceneTime,duration};draw();schedule();return true;
@@ -299,10 +300,10 @@ function mount({story,pages,layouts,header}){
   new ResizeObserver(resize).observe(layers[0].frame);
   const state=()=>({current,id:ids[current],mode,playing,loading,reduced,clock,sceneTime,transition:transition?{from:transition.from,to:transition.to,progress:clamp(transition.elapsed/(reduced?160:(transition.duration||C.transition)))}:null,rendered:transition?[ids[transition.from],ids[transition.to]]:[ids[current]],duration:playback.reduce((sum,index,j)=>sum+readingFor(index)+(j<playback.length-1?durationFor(index,playback[j+1]):0),0)});
   Object.assign(api,{go,play,pause,seek,setMode,state,config:C,
-    async prepare(){await document.fonts.ready;await Promise.all(layers.map(l=>l.originalReady));await Promise.all(layers.map(l=>l.videoReady));await window.RecapTransitions?.prepareAll();await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>{i.loading='eager';return i.decode();}));},
+    async prepare(){await document.fonts.ready;await Promise.all(layers.map(l=>l.originalReady));await window.RecapVideo?.prepareAll();await Promise.all(layers.map(l=>l.videoReady));await window.RecapTransitions?.prepareAll();await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>{i.loading='eager';return i.decode();}));},
     async renderFrame(ms){await api.prepare();seek(ms);await window.RecapVideo?.waitForFrame();await window.RecapTransitions?.waitForFrame();return state();}
   });
-  resize();window.RecapTransitions?.prepareAll();if(mode!=='interactive')timeline(0);draw();schedule();
+  resize();if(mode!=='interactive')timeline(0);draw();schedule();
 }
 api=window.RecapMotion={mount};
 })();

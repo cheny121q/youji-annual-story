@@ -21,13 +21,13 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import styles from "./gallery.module.css";
 
 const CAPTIONS: Record<string, string> = {
-  "wealth-report.png": "呈现年度收支、储蓄与财富变化，回顾这一年的财务收获。",
-  "map-footprints.png": "呈现年度出行里程、到访城市与旅途高光。",
-  "little-prince.png": "回顾年度协作、消息互动与共同完成的工作。",
-  "baidu-search.png": "回顾年度搜索足迹、兴趣关键词与探索发现。",
-  "cinema-report.png": "回顾观影时长、喜爱影片与年度观影偏好。",
-  "music-report.png": "回顾年度听歌记录、音乐偏好与专属歌单。",
-  "ip-companions.png": "回顾与 AI 搭子一起学习、创作和交流的精彩时刻。",
+  "wealth-report.webp": "呈现年度收支、储蓄与财富变化，回顾这一年的财务收获。",
+  "map-footprints.webp": "呈现年度出行里程、到访城市与旅途高光。",
+  "little-prince.webp": "回顾年度协作、消息互动与共同完成的工作。",
+  "baidu-search.webp": "回顾年度搜索足迹、兴趣关键词与探索发现。",
+  "cinema-report.webp": "回顾观影时长、喜爱影片与年度观影偏好。",
+  "music-report.webp": "回顾年度听歌记录、音乐偏好与专属歌单。",
+  "ip-companions.webp": "回顾与 AI 搭子一起学习、创作和交流的精彩时刻。",
 };
 
 type Shot = AlbumRailItem & { poster: string; caption: string };
@@ -41,7 +41,7 @@ const ROW_A: Shot[] = COVERS.map((cover) => {
   };
 });
 const MUSIC_BEAT_SHOT: Shot = {
-  src: assetPath("/album-covers/music-beat-report-r1.png"),
+  src: assetPath("/album-covers/music-beat-report-r1.webp"),
   poster: assetPath("/album-covers/gallery/music-beat-report-r1.webp"),
   title: "音乐 · 年度听歌报告",
   alt: "2026年度听歌报告，黑胶唱片与彩色节拍器",
@@ -49,7 +49,7 @@ const MUSIC_BEAT_SHOT: Shot = {
   motion: { src: assetPath("/album-covers/music-beat-report-titled-r1.mp4"), posterHasTitle: true },
 };
 const READING_SHOT: Shot = {
-  src: assetPath("/album-covers/reading-report-r1.png"),
+  src: assetPath("/album-covers/reading-report-r1.webp"),
   poster: assetPath("/album-covers/gallery/reading-report-r1.webp"),
   title: "阅读 · 年度报告",
   alt: "2026年度阅读报告，走进书页中的世界",
@@ -57,7 +57,7 @@ const READING_SHOT: Shot = {
   motion: { src: assetPath("/album-covers/reading-report-titled-r1.mp4"), posterHasTitle: true },
 };
 const TRAVEL_SHOT: Shot = {
-  src: assetPath("/album-covers/travel-report-r1.png"),
+  src: assetPath("/album-covers/travel-report-r1.webp"),
   poster: assetPath("/album-covers/gallery/travel-report-r1.webp"),
   title: "旅行 · 年度报告",
   alt: "2026年度旅行报告，海岸列车与复古旅行手账",
@@ -65,7 +65,7 @@ const TRAVEL_SHOT: Shot = {
   motion: { src: assetPath("/album-covers/travel-report-titled-r1.mp4"), posterHasTitle: true },
 };
 const DESIGN_SHOT: Shot = {
-  src: assetPath("/album-covers/design-report-r1.png"),
+  src: assetPath("/album-covers/design-report-r1.webp"),
   poster: assetPath("/album-covers/gallery/design-report-r1.webp"),
   title: "设计 · 年度报告",
   alt: "2026年度设计报告，彩色渐变与设计工具",
@@ -73,7 +73,7 @@ const DESIGN_SHOT: Shot = {
   motion: { src: assetPath("/album-covers/design-report-titled-r2.mp4"), posterHasTitle: true },
 };
 const LEARNING_SHOT: Shot = {
-  src: assetPath("/album-covers/learning-report-r1.png"),
+  src: assetPath("/album-covers/learning-report-r1.webp"),
   poster: assetPath("/album-covers/gallery/learning-report-r1.webp"),
   title: "学习 · 年度报告",
   alt: "2026年度学习报告，蓝色小书与铅笔上的成长旅程",
@@ -81,7 +81,7 @@ const LEARNING_SHOT: Shot = {
   motion: { src: assetPath("/album-covers/learning-report-titled-r1.mp4"), posterHasTitle: true },
 };
 const LIFE_SHOT: Shot = {
-  src: assetPath("/album-covers/life-report-r1.png"),
+  src: assetPath("/album-covers/life-report-r1.webp"),
   poster: assetPath("/album-covers/gallery/life-report-r1.webp"),
   title: "生活 · 年度报告",
   alt: "2026年度生活报告，小猫的日常照片手账",
@@ -89,7 +89,7 @@ const LIFE_SHOT: Shot = {
   motion: { src: assetPath("/album-covers/life-report-titled-r1.mp4"), posterHasTitle: true },
 };
 const SPORTS_SHOT: Shot = {
-  src: assetPath("/album-covers/sports-report-r1.png"),
+  src: assetPath("/album-covers/sports-report-r1.webp"),
   poster: assetPath("/album-covers/gallery/sports-report-r1.webp"),
   title: "运动 · 年度报告",
   alt: "2026年度运动报告，奔跑、骑行与球场上的活力瞬间",

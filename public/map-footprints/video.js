@@ -59,12 +59,12 @@
     scenes.forEach(({ video }, page) => {
       if (!active || page !== index || reducedMotion.matches || document.hidden) video.pause();
     });
+    prepareNearby();
     startScene(index, reset);
   }
 
-  function updateConfig(next) {
-    config = { scenes: {}, transitions: {}, ...next };
-    updateSceneStills();
+  function prepareNearby() {
+    if (!active || reducedMotion.matches) return;
     scenes.forEach(({ video }, index) => {
       if (!config.scenes[String(index + 1)]) {
         video.pause();
@@ -74,7 +74,7 @@
     });
     Object.entries(config.scenes).forEach(([page, entry]) => {
       const index = Number(page) - 1;
-      if (!pages[index] || scenes.get(index)?.src === entry.src) return;
+      if (Math.abs(index - current) > 1 || !pages[index] || scenes.get(index)?.src === entry.src) return;
       const previous = scenes.get(index)?.video;
       if (previous) { previous.pause(); previous.remove(); }
       const video = createVideo(entry.src);
@@ -90,11 +90,18 @@
       scenes.set(index, { src: entry.src, video });
     });
     Object.entries(config.transitions).forEach(([key, entry]) => {
+      const [from, to] = key.split('-').map(Number);
+      if (from !== current + 1 && to !== current + 1) return;
       if (transitions.get(key)?.src === entry.src) return;
       const previous = transitions.get(key)?.video;
       if (previous && activeBridge?.video !== previous) previous.remove();
       transitions.set(key, { src: entry.src, video: createVideo(entry.src) });
     });
+  }
+
+  function updateConfig(next) {
+    config = { scenes: {}, transitions: {}, ...next };
+    updateSceneStills();
     activate(current);
   }
 
@@ -199,7 +206,7 @@
   }
 
   function loadConfig() {
-    if (configLoading) return;
+    if (configLoading || !active) return;
     configLoading = true;
     const script = document.createElement('script');
     script.src = `video-config.js?v=${Date.now()}`;
@@ -224,6 +231,7 @@
     active = Boolean(value);
     if (!active) cancelTransition();
     activate(current);
+    if (active) loadConfig();
   }
 
   window.MapReportVideo = { activate, transition, cancelTransition, releaseTransition, updateConfig, setActive };

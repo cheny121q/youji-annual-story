@@ -42,3 +42,9 @@ npm run build
 仓库包含 `.github/workflows/deploy-pages.yml`。在 GitHub 仓库的 **Settings → Pages → Source** 选择 **GitHub Actions**，推送到 `main` 后会自动构建和发布。
 
 工作流会从 Pages 配置读取站点地址和项目路径，支持 `https://用户名.github.io/仓库名/`。本地预览默认仍使用根路径；部署时通过 `NEXT_PUBLIC_BASE_PATH` 和 `NEXT_PUBLIC_SITE_URL` 设置对应地址。
+
+## 加载与缓存
+
+完整案例仅在进入视野且激活后加载，页内视频和转场按相邻页面准备。首页只播放当前卡片视频，其他卡片先显示静态画面。封面使用像素一致的无损 WebP。
+
+生产构建后会生成带文件内容版本的 `sw.js`：浏览器只缓存实际访问过的资源，不批量下载全站素材；图片、脚本等缓存上限约 64 MB，短视频缓存上限约 64 MB。视频缓存支持 Range 分段读取，完整下载视频等超过 8 MB 的媒体直接走网络。每次部署更新文件版本，网页优先检查网络新版本；开发环境不注册 Service Worker。

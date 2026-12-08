@@ -24,13 +24,13 @@ import * as THREE from "three";
 import styles from "./hero.module.css";
 
 export const HERO_COVERS = [
-  { file: "wealth-report.png", title: "财富 · 年度报告", motion: { src: assetPath("/album-covers/wealth-report-r1.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/wealth-report-title.png"), x: 0.07, y: 0.045, width: 0.86, breathe: 0.025, period: 2.5833335000 } } },
-  { file: "map-footprints.png", title: "百度地图 · 年度足迹", motion: { src: assetPath("/map-footprints/media/S01-r3-9150d114e1c5.mp4"), positionY: 0.75, title: { src: assetPath("/map-footprints/assets/cover-title.png"), x: 0.14, y: 0.085, width: 0.72, breathe: 0.025, period: 2.6 } } },
-  { file: "little-prince.png", title: "如流 · 年度回忆", motion: { src: assetPath("/little-prince/a30-video/production/clips/S01.mp4"), positionY: 0.59, title: { src: assetPath("/little-prince/assets/cover-title-2026-no-glow.png"), x: 0.155, y: 0.07, width: 0.69, breathe: 0.025, period: 2.6 } } },
-  { file: "baidu-search.png", title: "百度 · 搜索年度报告", motion: { src: assetPath("/baidu-report/media/S01-ce46c9a72d42.mp4"), positionY: 0.24, title: { src: assetPath("/baidu-report/assets/cover-title.png"), x: 0.225, y: 0.70, width: 0.60, breathe: 0.025, period: 2.6 } } },
-  { file: "cinema-report.png", title: "观影 · 年度报告", motion: { src: assetPath("/album-covers/cinema-report-r2.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/cinema-report-title.png"), x: 0.07, y: 0.045, width: 0.86, breathe: 0.025, period: 2.5833335000 } } },
-  { file: "music-report.png", title: "音乐 · 年度报告", motion: { src: assetPath("/album-covers/music-report-r2.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/music-report-title.png"), x: 0.08, y: 0.1, width: 0.84, breathe: 0.025, period: 2.5833335000 } } },
-  { file: "ip-companions.png", title: "这一年，有搭子真好", motion: { src: assetPath("/album-covers/ip-companions-r1.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/ip-companions-title.png"), x: 0.08, y: 0.315, width: 0.84, breathe: 0.025, period: 2.6 } } },
+  { file: "wealth-report.webp", title: "财富 · 年度报告", motion: { src: assetPath("/album-covers/wealth-report-r1.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/wealth-report-title.webp"), x: 0.07, y: 0.045, width: 0.86, breathe: 0.025, period: 2.5833335000 } } },
+  { file: "map-footprints.webp", title: "百度地图 · 年度足迹", motion: { src: assetPath("/map-footprints/media/S01-r3-9150d114e1c5.mp4"), positionY: 0.75, title: { src: assetPath("/map-footprints/assets/cover-title.png"), x: 0.14, y: 0.085, width: 0.72, breathe: 0.025, period: 2.6 } } },
+  { file: "little-prince.webp", title: "如流 · 年度回忆", motion: { src: assetPath("/little-prince/a30-video/production/clips/S01.mp4"), positionY: 0.59, title: { src: assetPath("/little-prince/assets/cover-title-2026-no-glow.png"), x: 0.155, y: 0.07, width: 0.69, breathe: 0.025, period: 2.6 } } },
+  { file: "baidu-search.webp", title: "百度 · 搜索年度报告", motion: { src: assetPath("/baidu-report/media/S01-ce46c9a72d42.mp4"), positionY: 0.24, title: { src: assetPath("/baidu-report/assets/cover-title.png"), x: 0.225, y: 0.70, width: 0.60, breathe: 0.025, period: 2.6 } } },
+  { file: "cinema-report.webp", title: "观影 · 年度报告", motion: { src: assetPath("/album-covers/cinema-report-r2.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/cinema-report-title.webp"), x: 0.07, y: 0.045, width: 0.86, breathe: 0.025, period: 2.5833335000 } } },
+  { file: "music-report.webp", title: "音乐 · 年度报告", motion: { src: assetPath("/album-covers/music-report-r2.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/music-report-title.webp"), x: 0.08, y: 0.1, width: 0.84, breathe: 0.025, period: 2.5833335000 } } },
+  { file: "ip-companions.webp", title: "这一年，有搭子真好", motion: { src: assetPath("/album-covers/ip-companions-r1.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/ip-companions-title.webp"), x: 0.08, y: 0.315, width: 0.84, breathe: 0.025, period: 2.6 } } },
 ].map(({ file, title, motion }) => ({
   src: assetPath(`/album-covers/${file}`),
   alt: title,
@@ -41,9 +41,9 @@ export const HERO_COVERS = [
 
 const IMAGE_COUNT = HERO_COVERS.length;
 const HERO_DISPLAY_COVERS: AlbumRailItem[] = HERO_COVERS.map((cover) =>
-  cover.src.endsWith("/map-footprints.png")
+  cover.src.endsWith("/map-footprints.webp")
     ? {
-        src: assetPath("/album-covers/music-beat-report-r1.png"),
+        src: assetPath("/album-covers/music-beat-report-r1.webp"),
         alt: "2026年度听歌报告，黑胶唱片与彩色节拍器",
         title: "音乐 · 年度听歌报告",
         subtitle: "2026 年度故事",

@@ -54,13 +54,15 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   const clearInteraction = useRef<() => void>(() => {});
   const advanceCase = useRef(onCaseChange);
   advanceCase.current = onCaseChange;
+  const [loaded, setLoaded] = useState(false);
+  const isNearby = useInView(frame, { margin: "200px 0px" });
   const wasVisible = useRef(false);
   const needsReset = useRef(false);
   const isInView = useInView(frame, { amount: 0.25 });
   const resetCase = () => {
     if (!needsReset.current) return;
     needsReset.current = false;
-    frame.current?.contentWindow?.location.replace(CASES[index].src);
+    setLoaded(false);
   };
   const syncPlayback = () => {
     const child = frame.current?.contentWindow as DemoWindow | null;
@@ -82,7 +84,8 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     if (!isInView) resetCase();
     wasVisible.current = visible;
   };
-  useEffect(syncPlayback, [active, isInView]);
+  useEffect(() => { if (active && isNearby) setLoaded(true); }, [active, isNearby]);
+  useEffect(syncPlayback, [active, isInView, loaded]);
   useEffect(() => () => clearInteraction.current(), []);
   const connectInteraction = () => {
     clearInteraction.current();
@@ -235,10 +238,10 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     >
       <iframe
         ref={frame}
-        src={CASES[index].src}
+        src={loaded ? CASES[index].src : undefined}
         title={CASES[index].label}
         className="absolute inset-0 h-full w-full border-0 bg-[#0a1b4a]"
-        loading="lazy"
+        loading="eager"
         allow="fullscreen"
         onLoad={() => { syncPlayback(); connectInteraction(); }}
       />
@@ -490,7 +493,8 @@ export function AppShowcase(): ReactNode {
   };
 
   return (
-    <section id="how-it-works" className="scroll-mt-24 pt-10 pb-24 sm:pt-16 sm:pb-32">
+    <section id="how-it-works" className="scroll-mt-24 pb-24 sm:pb-32">
+      <div className={styles.intro}>
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
         <SectionHeading
           wide
@@ -498,6 +502,7 @@ export function AppShowcase(): ReactNode {
           title={<>不同 App 的年度数据，<br />如何变成专属年度故事？</>}
           description="通过完整交互案例，体验不同业务场景下的年度总结设计、数据表达与动态交互效果。"
         />
+      </div>
       </div>
 
       {pinned ? (

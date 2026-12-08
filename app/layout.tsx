@@ -1,3 +1,4 @@
+import { ResourceCache } from "@/components/resource-cache";
 import { Providers } from "@/components/providers";
 import { SkipToContent } from "@/components/skip-to-content";
 import { ThemeSwitch } from "@/components/theme-switch";
@@ -45,6 +46,7 @@ export default function RootLayout({
           <SkipToContent />
           {children}
           <ThemeSwitch />
+          <ResourceCache />
         </Providers>
       </body>
     </html>
