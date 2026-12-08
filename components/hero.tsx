@@ -140,7 +140,7 @@ export function Hero(): ReactNode {
         return;
       }
       const target = Math.max(readiness.current * 94, 99 * elapsed / (elapsed + 8000));
-      setProgress(value => Math.min(99.99, Math.max(value + 0.002, value + (target - value) * 0.12)));
+      setProgress(value => Math.min(99.99, Math.max(value + 0.02, value + (target - value) * 0.12)));
     }, 100);
     return () => window.clearInterval(timer);
   }, [revealed]);
