@@ -1,6 +1,7 @@
 "use client";
 
 import { assetPath } from "@/lib/asset-path";
+import { markPageReady, prepareImages } from "@/lib/page-readiness";
 
 import type { AlbumRailItem } from "@/components/album-rail";
 import { HERO_COVERS } from "@/components/hero";
@@ -188,6 +189,7 @@ function ShotCard({ shot, id, active, duplicate, onActivate }: {
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
         <Image
           src={shot.poster}
+          loading="eager"
           alt={shot.title ?? shot.alt}
           width={600}
           height={800}
@@ -266,6 +268,13 @@ function MarqueeRow({ shots, direction, row, activeCard, onActivate }: {
 
 export function Gallery(): ReactNode {
   const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let cancelled = false;
+    prepareImages([...ROW_A, ...ROW_B].map(shot => shot.poster)).then(() => {
+      if (!cancelled) markPageReady("gallery-images");
+    });
+    return () => { cancelled = true; };
+  }, []);
   const visible = useInView(sectionRef);
   const [activeCard, setActiveCard] = useState<string | null>(null);
   const onActivate = useCallback<Activate>((id, active) => {

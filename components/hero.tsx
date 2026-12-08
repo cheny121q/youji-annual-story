@@ -1,6 +1,7 @@
 "use client";
 
 import { markIntroDone } from "@/lib/intro";
+import { PAGE_READY_STEPS, usePageReadyCount } from "@/lib/page-readiness";
 import Image from "next/image";
 import { assetPath } from "@/lib/asset-path";
 
@@ -496,7 +497,8 @@ export function Hero(): ReactNode {
   const [progress, setProgress] = useState(0);
   const [canSkip, setCanSkip] = useState(false);
   const onGraphicsReady = useCallback(() => setGraphicsReady(true), []);
-  const total = HERO_DISPLAY_COVERS.length + 2;
+  const pageReady = usePageReadyCount();
+  const total = HERO_DISPLAY_COVERS.length + 2 + PAGE_READY_STEPS;
   const revealed = prefersReducedMotion || !loading;
 
   useEffect(() => {
@@ -523,10 +525,10 @@ export function Hero(): ReactNode {
 
   useEffect(() => {
     if (revealed) return;
-    const cap = Math.round(((settled + Number(graphicsReady)) / total) * 100);
+    const cap = Math.round(((settled + Number(graphicsReady) + pageReady) / total) * 100);
     const timer = window.setInterval(() => setProgress(value => Math.min(cap, value + 5)), 24);
     return () => window.clearInterval(timer);
-  }, [settled, graphicsReady, total, revealed]);
+  }, [settled, graphicsReady, pageReady, total, revealed]);
 
   useEffect(() => {
     if (prefersReducedMotion) { markIntroDone(); return; }

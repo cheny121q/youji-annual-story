@@ -10,7 +10,8 @@
   let current = 0;
   let activeBridge = null;
   let configLoading = false;
-  let active = true;
+  let active = window.parent === window;
+  let coverRequested = false;
   const originalArt = pages.map(page => page.querySelector('.artwork').getAttribute('src'));
 
   function updateSceneStills() {
@@ -63,8 +64,8 @@
     startScene(index, reset);
   }
 
-  function prepareNearby() {
-    if (!active || reducedMotion.matches) return;
+  function prepareNearby(coverOnly = false) {
+    if ((!active && !coverOnly) || reducedMotion.matches) return;
     scenes.forEach(({ video }, index) => {
       if (!config.scenes[String(index + 1)]) {
         video.pause();
@@ -74,7 +75,7 @@
     });
     Object.entries(config.scenes).forEach(([page, entry]) => {
       const index = Number(page) - 1;
-      if (Math.abs(index - current) > 1 || !pages[index] || scenes.get(index)?.src === entry.src) return;
+      if ((coverOnly && index !== 0) || Math.abs(index - current) > 1 || !pages[index] || scenes.get(index)?.src === entry.src) return;
       const previous = scenes.get(index)?.video;
       if (previous) { previous.pause(); previous.remove(); }
       const video = createVideo(entry.src);
@@ -89,6 +90,7 @@
       pages[index].querySelector('.artwork').insertAdjacentElement('afterend', video);
       scenes.set(index, { src: entry.src, video });
     });
+    if (coverOnly) return;
     Object.entries(config.transitions).forEach(([key, entry]) => {
       const [from, to] = key.split('-').map(Number);
       if (from !== current + 1 && to !== current + 1) return;
@@ -102,6 +104,7 @@
   function updateConfig(next) {
     config = { scenes: {}, transitions: {}, ...next };
     updateSceneStills();
+    if (coverRequested) prepareNearby(true);
     activate(current);
   }
 
@@ -205,8 +208,8 @@
     }, 180);
   }
 
-  function loadConfig() {
-    if (configLoading || !active) return;
+  function loadConfig(force = false) {
+    if (configLoading || (!active && !force)) return;
     configLoading = true;
     const script = document.createElement('script');
     script.src = `video-config.js?v=${Date.now()}`;
@@ -234,7 +237,13 @@
     if (active) loadConfig();
   }
 
-  window.MapReportVideo = { activate, transition, cancelTransition, releaseTransition, updateConfig, setActive };
+  function prepareCover() {
+    coverRequested = true;
+    prepareNearby(true);
+    if (!config.scenes["1"]) loadConfig(true);
+  }
+
+  window.MapReportVideo = { prepareCover, activate, transition, cancelTransition, releaseTransition, updateConfig, setActive };
   loadConfig();
   setInterval(loadConfig, 12000);
 })();

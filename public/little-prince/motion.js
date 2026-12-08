@@ -12,7 +12,7 @@ function mount({story,pages,layouts,header}){
   const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
   let reduced=motionQuery.matches, mode=q.get('mode')||'interactive', current=Math.max(0,ids.indexOf(q.get('start')));
   if(!['interactive','auto','video'].includes(mode))mode='interactive';
-  let raf=0,last=0,clock=0,sceneTime=0,transition=null,loading=false,hidden=document.hidden,playing=true;
+  let raf=0,last=0,clock=0,sceneTime=0,transition=null,loading=false,hidden=document.hidden,playing=window.parent===window;
   let wheel=0,wheelAt=0,lastWheel=0,wheelBlocked=false,gesture=null,suppressClickUntil=0,loadToken=0,seeking=false;
   const seen=new Set(),pending=new Set();
   const sequence=(q.get('sequence')||'').split(',').map(id=>ids.indexOf(id)).filter(i=>i>=0);

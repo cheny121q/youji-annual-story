@@ -1,6 +1,8 @@
 "use client";
 
 import { assetPath } from "@/lib/asset-path";
+import { useIntroDone } from "@/lib/intro";
+import { markPageReady, prepareImages } from "@/lib/page-readiness";
 
 import { SectionHeading } from "@/components/section-heading";
 import { scrollByInput, scrollToPosition, settleOuterScroll } from "@/components/smooth-scroll";
@@ -44,9 +46,11 @@ let caseBoundaryWheelAt = -Infinity;
 type DemoWindow = Window & {
   RecapMotion?: { pause: () => void; play: () => void; state?: () => { current: number; loading: boolean; transition: unknown } };
   PAINT_MODEL?: { pages: string[] };
-  VideoStory?: { update: () => void; setActive?: (active: boolean) => void };
+  VideoStory?: { update: () => void; setActive?: (active: boolean) => void; prepareCover?: () => Promise<unknown> };
+  RecapVideo?: { prepare: (id: string) => Promise<unknown>; waitForFrame: () => Promise<unknown> };
+  QianqianVideo?: { prepareCover: () => Promise<unknown> };
   RecapMusic?: { setActive: (active: boolean) => void };
-  MapReportVideo?: { setActive: (active: boolean) => void };
+  MapReportVideo?: { setActive: (active: boolean) => void; prepareCover?: () => void };
 };
 
 function DemoScreen({ index, active, onCaseChange }: { index: number; active: boolean; onCaseChange: (index: number) => void }): ReactNode {
@@ -55,7 +59,8 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   const advanceCase = useRef(onCaseChange);
   advanceCase.current = onCaseChange;
   const [loaded, setLoaded] = useState(false);
-  const isNearby = useInView(frame, { margin: "200px 0px" });
+  const introDone = useIntroDone();
+  const isNearby = useInView(frame, { margin: "1200px 0px" });
   const wasVisible = useRef(false);
   const needsReset = useRef(false);
   const isInView = useInView(frame, { amount: 0.25 });
@@ -67,7 +72,7 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   const syncPlayback = () => {
     const child = frame.current?.contentWindow as DemoWindow | null;
     if (!child) return;
-    const visible = active && isInView;
+    const visible = introDone && active && isInView;
     child.RecapMusic?.setActive(visible);
     child.MapReportVideo?.setActive(visible);
     child.VideoStory?.setActive?.(visible);
@@ -84,8 +89,17 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     if (!isInView) resetCase();
     wasVisible.current = visible;
   };
-  useEffect(() => { if (active && isNearby) setLoaded(true); }, [active, isNearby]);
-  useEffect(syncPlayback, [active, isInView, loaded]);
+  // The first story is part of Loading. Prepare the other covers ahead of scroll,
+  // staggered after entry so their downloads do not compete with the first view.
+  useEffect(() => {
+    if (index === 0 || active && isNearby) setLoaded(true);
+  }, [index, active, isNearby]);
+  useEffect(() => {
+    if (!introDone || index === 0) return;
+    const timer = window.setTimeout(() => setLoaded(true), index * 700);
+    return () => window.clearTimeout(timer);
+  }, [introDone, index]);
+  useEffect(syncPlayback, [active, isInView, loaded, introDone]);
   useEffect(() => () => clearInteraction.current(), []);
   const connectInteraction = () => {
     clearInteraction.current();
@@ -217,13 +231,32 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
       doc.removeEventListener("wheel", routeWheel, true);
     };
   };
+  const onFrameLoad = () => {
+    const child = frame.current?.contentWindow as DemoWindow | null;
+    if (!child || child.location.href === "about:blank") return;
+    syncPlayback();
+    connectInteraction();
+    void child.VideoStory?.prepareCover?.();
+    child.MapReportVideo?.prepareCover?.();
+    void child.QianqianVideo?.prepareCover();
+    if (index !== 0) return;
+    const doc = child.document;
+    const coverImages = [...doc.querySelectorAll<HTMLImageElement>("#cover img, #site-header img")];
+    coverImages.forEach(image => { image.loading = "eager"; });
+    void Promise.allSettled([
+      doc.fonts.ready,
+      ...coverImages.map(image => image.decode()),
+      child.RecapVideo?.prepare("cover"),
+    ]).then(async () => {
+      await child.RecapVideo?.waitForFrame().catch(() => {});
+      // Ignore an iframe replaced during the desktop/mobile layout handoff.
+      if (frame.current?.contentDocument === doc) markPageReady("first-case");
+    });
+  };
   // A cached iframe may finish loading before React attaches its onLoad handler.
   useEffect(() => {
-    if (frame.current?.contentDocument?.readyState === "complete") {
-      syncPlayback();
-      connectInteraction();
-    }
-  }, []);
+    if (frame.current?.contentDocument?.readyState === "complete") onFrameLoad();
+  }, [loaded]);
   return (
     <motion.div
       className="absolute inset-0"
@@ -243,7 +276,7 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
         className="absolute inset-0 h-full w-full border-0 bg-[#0a1b4a]"
         loading="eager"
         allow="fullscreen"
-        onLoad={() => { syncPlayback(); connectInteraction(); }}
+        onLoad={onFrameLoad}
       />
     </motion.div>
   );
@@ -458,6 +491,14 @@ export function AppShowcase(): ReactNode {
   const isDesktop = useIsDesktop(1024);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [activeCase, setActiveCase] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    const sources = CASES.flatMap(item => [item.logo, ...[...item.background.matchAll(/url\(([^)]+)\)/g)].map(match => match[1])]);
+    prepareImages(sources).then(() => {
+      if (!cancelled) markPageReady("showcase-images");
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: wrapperRef,

@@ -2,7 +2,7 @@
 (()=>{
  'use strict';
  const design=document.querySelector('#design'),pages=[...document.querySelectorAll('.scene')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let config={scenes:{},transitions:{}},current=0,active=true,bridge=null,loading=false;
+ let config={scenes:{},transitions:{}},current=0,active=window.parent===window,bridge=null,loading=false;
  const scenes=new Map(),bridges=new Map();
  const allowed=()=>active&&!document.hidden&&!reduced.matches;
  function create(src,cls){const video=document.createElement('video');video.src=src;video.className=cls;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto';video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');return video;}
@@ -46,8 +46,8 @@
  }
  async function releaseTransition(){const item=bridge;if(!item)return;item.video.style.opacity='0';await new Promise(r=>setTimeout(r,150));if(bridge===item){item.video.remove();bridge=null;}}
  function updateConfig(next){config={scenes:{},transitions:{},...next};activate(current);}
- async function loadConfig(){if(loading||!active)return;loading=true;try{const r=await fetch(`video-config.json?v=${Date.now()}`,{cache:'no-store'});if(r.ok)updateConfig(await r.json());}catch{}finally{loading=false;}}
+ async function loadConfig(force=false){if(loading||!active&&!force)return;loading=true;try{const r=await fetch(`video-config.json?v=${Date.now()}`,{cache:'no-store'});if(r.ok)updateConfig(await r.json());}catch{}finally{loading=false;}}
  function setActive(value){active=!!value;if(!allowed()){cancelTransition();scenes.forEach(({video})=>video.pause());}else{activate(current);loadConfig();}}
- window.QianqianVideo={activate,transition,hasTransition,releaseTransition,cancelTransition,setActive,updateConfig,state:()=>({current,active,config,playing:[...scenes].filter(([,x])=>!x.video.paused).map(([i])=>i)})};
+ window.QianqianVideo={prepareCover:()=>loadConfig(true),activate,transition,hasTransition,releaseTransition,cancelTransition,setActive,updateConfig,state:()=>({current,active,config,playing:[...scenes].filter(([,x])=>!x.video.paused).map(([i])=>i)})};
  document.addEventListener('visibilitychange',()=>setActive(active));reduced.addEventListener('change',()=>{cancelTransition();scenes.forEach(({video})=>{video.dataset.ready='false';video.pause();});activate(current);});loadConfig();setInterval(loadConfig,12000);
 })();
