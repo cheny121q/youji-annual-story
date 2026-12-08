@@ -58,7 +58,7 @@ const HERO_DISPLAY_COVERS: AlbumRailItem[] = HERO_COVERS.map((cover) => {
   };
 });
 
-function IntroLoader({ progress, canSkip, failed, onSkip }: { progress: number; canSkip: boolean; failed: boolean; onSkip: () => void }): ReactNode {
+function IntroLoader({ progress, showStatus, failed }: { progress: number; showStatus: boolean; failed: boolean }): ReactNode {
   return (
     <motion.div
       data-intro-loader
@@ -83,9 +83,8 @@ function IntroLoader({ progress, canSkip, failed, onSkip }: { progress: number; 
           );
         })}
       </div>
-      {canSkip && <div className="text-muted-foreground absolute bottom-8 left-6 space-y-3 text-sm sm:left-10">
-        <p role="status" className="motion-safe:animate-pulse">{failed ? "部分内容暂未加载成功，请重试。" : "网络较慢，仍在准备首页…"}</p>
-        <div className="flex gap-5"><button type="button" onClick={() => window.location.reload()} className="underline underline-offset-4">重新加载</button><button type="button" onClick={onSkip} className="underline underline-offset-4">先进入网页</button></div>
+      {showStatus && <div className="text-muted-foreground absolute bottom-8 left-6 space-y-3 text-sm sm:left-10">
+        <p role="status" className="motion-safe:animate-pulse">{failed ? "部分内容加载较慢，仍在准备…" : "网络较慢，仍在准备内容…"}</p>
       </div>}
       <p aria-hidden="true" className="text-foreground absolute right-6 bottom-6 text-[clamp(88px,15vw,200px)] leading-none font-medium tracking-tighter tabular-nums sm:right-10 sm:bottom-10">{progress >= 100 ? "100" : progress.toFixed(progress >= 99 ? 2 : 1)}</p>
     </motion.div>
@@ -99,7 +98,7 @@ export function Hero(): ReactNode {
   const [settled, setSettled] = useState(0);
   const [graphicsReady, setGraphicsReady] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [canSkip, setCanSkip] = useState(false);
+  const [showStatus, setShowStatus] = useState(false);
   const [failed, setFailed] = useState(false);
   const onGraphicsReady = useCallback(() => setGraphicsReady(true), []);
   const startupReady = useStartupReadyCount();
@@ -124,8 +123,8 @@ export function Hero(): ReactNode {
     };
     window.addEventListener("scroll", checkViewport, { passive: true });
     const viewportCheck = window.setTimeout(checkViewport, 100);
-    const escape = window.setTimeout(() => setCanSkip(true), 8000);
-    return () => { cancelled = true; window.clearTimeout(escape); window.clearTimeout(viewportCheck); window.removeEventListener("scroll", checkViewport); images.forEach(image => { image.onload = null; image.onerror = null; }); };
+    const statusTimer = window.setTimeout(() => setShowStatus(true), 8000);
+    return () => { cancelled = true; window.clearTimeout(statusTimer); window.clearTimeout(viewportCheck); window.removeEventListener("scroll", checkViewport); images.forEach(image => { image.onload = null; image.onerror = null; }); };
   }, []);
 
   const readiness = useRef(0);
@@ -233,11 +232,7 @@ export function Hero(): ReactNode {
         </div>
       </motion.div>
       <AnimatePresence onExitComplete={markIntroDone}>
-        {!revealed && <IntroLoader key="intro" progress={progress} canSkip={canSkip} failed={failed} onSkip={() => {
-          // A click is a genuine playback gesture when Safari blocks autoplay.
-          void document.querySelector<HTMLVideoElement>("video[data-rail-motion][src]")?.play().catch(() => {});
-          setLoading(false);
-        }} />}
+        {!revealed && <IntroLoader key="intro" progress={progress} showStatus={showStatus} failed={failed} />}
       </AnimatePresence>
     </section>
   );

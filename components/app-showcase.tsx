@@ -61,8 +61,6 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   useEffect(() => { advanceCase.current = onCaseChange; }, [onCaseChange]);
   const [loaded, setLoaded] = useState(false);
   const [frameReady, setFrameReady] = useState(false);
-  const [retryAvailable, setRetryAvailable] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
   const introDone = useIntroDone();
   const isInView = useInView(frame, { amount: 0.25 });
   const syncPlayback = () => {
@@ -245,6 +243,7 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     markStartupPending(`case-${index}`);
     let connected: Document | null = null;
     let cancelled = false;
+    let decoding = false;
     const warming = new Set<HTMLVideoElement>();
     const check = () => {
       const child = frame.current?.contentWindow as DemoWindow | null;
@@ -269,7 +268,8 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
         }
         return;
       }
-      if (pageVisible && image?.complete && image.naturalWidth > 0 && artworkReady && (index === 0 || doc.fonts.status === "loaded")) {
+      if (!decoding && pageVisible && image?.complete && image.naturalWidth > 0 && artworkReady && (index === 0 || doc.fonts.status === "loaded")) {
+        decoding = true;
         void Promise.all(artwork.map(item => item.decode())).then(() => {
           if (cancelled || frame.current?.contentDocument !== doc) return;
           onPlaybackChange();
@@ -277,19 +277,17 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
           // animation frame would deadlock Safari's visibility-based scheduling.
           setFrameReady(true);
           markStartupReady(`case-${index}`);
-        }).catch(() => { if (!cancelled) setRetryAvailable(true); });
-        window.clearInterval(timer);
+          window.clearInterval(timer);
+        }).catch(() => { decoding = false; });
       }
     };
     const timer = window.setInterval(check, 250);
-    const retry = window.setTimeout(() => setRetryAvailable(true), 12000);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
-      window.clearTimeout(retry);
       markStartupPending(`case-${index}`);
     };
-  }, [loaded, reloadKey, index]);
+  }, [loaded, index]);
   return (
     <motion.div
       className="absolute inset-0"
@@ -303,7 +301,7 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     >
       <iframe
         ref={frame}
-        src={loaded ? `${CASES[index].src}${reloadKey ? `?retry=${reloadKey}` : ""}` : undefined}
+        src={loaded ? CASES[index].src : undefined}
         title={CASES[index].label}
         className="absolute inset-0 h-full w-full border-0 bg-[#0a1b4a]"
         loading="eager"
@@ -313,7 +311,6 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
       {!frameReady && <div data-case-loading className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#0a1b4a] text-white" role="status">
         <span className="size-6 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
         <p className="text-sm">正在准备案例…</p>
-        {retryAvailable && <button type="button" className="text-sm underline underline-offset-4" onClick={() => { setFrameReady(false); setRetryAvailable(false); setReloadKey(key => key + 1); }}>重新加载</button>}
       </div>}
     </motion.div>
   );
