@@ -63,6 +63,7 @@ export interface AlbumRailProps {
   paused?: boolean;
   dpr?: number;
   ariaLabel?: string;
+  onReady?: () => void;
   onIndexChange?: (index: number) => void;
   onSelect?: (item: AlbumRailItem, index: number) => void;
   onPlayChange?: (index: number, playing: boolean) => void;
@@ -83,6 +84,7 @@ type Settings = Required<
     AlbumRailProps,
     | "className"
     | "style"
+    | "onReady"
     | "onIndexChange"
     | "onSelect"
     | "onPlayChange"
@@ -103,6 +105,7 @@ interface Controller {
 }
 
 interface Callbacks {
+  onReady: () => void;
   onActive: (index: number) => void;
   onSelect: (index: number) => void;
   onPlay: (index: number, playing: boolean) => void;
@@ -743,6 +746,7 @@ const createRail = (
   let open = 0;
   let openV = 0;
   let started = false;
+  let readyReported = false;
   let waitedSince = 0;
   let peek = 0;
   let peekV = 0;
@@ -1256,6 +1260,11 @@ const createRail = (
       } else {
         busy = true;
       }
+    }
+
+    if (!readyReported && started && open === 1) {
+      readyReported = true;
+      callbacks.onReady();
     }
 
     const autoAdvance = open === 1 && settings.autoplay && !settings.paused && !reduced && count() > 1;
@@ -2031,6 +2040,7 @@ export const AlbumRail = forwardRef<AlbumRailHandle, AlbumRailProps>(function Al
     paused = false,
     dpr = 2,
     ariaLabel = "Album rail. Scroll, drag or use the arrow keys to browse. Press Enter to play the focused album.",
+    onReady,
     onIndexChange,
     onSelect,
     onPlayChange,
@@ -2089,12 +2099,12 @@ export const AlbumRail = forwardRef<AlbumRailHandle, AlbumRailProps>(function Al
     reduced,
   };
   const settingsRef = useRef(settings);
-  const callbacksRef = useRef({ onIndexChange, onSelect, onPlayChange });
+  const callbacksRef = useRef({ onReady, onIndexChange, onSelect, onPlayChange });
 
   useEffect(() => {
     settingsRef.current = settings;
     itemsRef.current = list;
-    callbacksRef.current = { onIndexChange, onSelect, onPlayChange };
+    callbacksRef.current = { onReady, onIndexChange, onSelect, onPlayChange };
     controllerRef.current?.sync();
   });
 
@@ -2115,6 +2125,7 @@ export const AlbumRail = forwardRef<AlbumRailHandle, AlbumRailProps>(function Al
       itemsRef,
       initialIndex,
       {
+        onReady: () => callbacksRef.current.onReady?.(),
         onActive: (index) => {
           setActive(index);
           callbacksRef.current.onIndexChange?.(index);
@@ -2132,7 +2143,7 @@ export const AlbumRail = forwardRef<AlbumRailHandle, AlbumRailProps>(function Al
       },
     );
     if (!controller) {
-      const frame = requestAnimationFrame(() => setFailed(true));
+      const frame = requestAnimationFrame(() => { setFailed(true); callbacksRef.current.onReady?.(); });
       return () => cancelAnimationFrame(frame);
     }
     controllerRef.current = controller;

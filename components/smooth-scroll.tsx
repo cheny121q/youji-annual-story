@@ -1,5 +1,6 @@
 "use client";
 
+import { useIntroDone } from "@/lib/intro";
 import { features } from "@/lib/config";
 import Lenis from "lenis";
 import { useEffect, type ReactNode } from "react";
@@ -32,6 +33,7 @@ export function scrollToPosition(top: number): void {
 }
 
 export function SmoothScroll({ children }: { children: ReactNode }): ReactNode {
+  const introDone = useIntroDone();
   useEffect(() => {
     if (!features.smoothScroll) return;
 
@@ -42,6 +44,7 @@ export function SmoothScroll({ children }: { children: ReactNode }): ReactNode {
 
     const lenis = new Lenis(LENIS_OPTIONS);
     scrollInstance = lenis;
+    if (!introDone) lenis.stop();
 
     function raf(time: number): void {
       lenis.raf(time);
@@ -73,6 +76,11 @@ export function SmoothScroll({ children }: { children: ReactNode }): ReactNode {
       lenis.destroy();
     };
   }, []);
+
+  useEffect(() => {
+    if (introDone) scrollInstance?.start();
+    else scrollInstance?.stop();
+  }, [introDone]);
 
   return <>{children}</>;
 }

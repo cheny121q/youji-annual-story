@@ -1,12 +1,15 @@
 "use client";
 
+import { markIntroDone } from "@/lib/intro";
+import Image from "next/image";
 import { assetPath } from "@/lib/asset-path";
 
 import AlbumRail, { type AlbumRailItem } from "@/components/album-rail";
 import { MagneticLink } from "@/components/magnetic-link";
-import { useReducedMotion } from "@/lib/motion";
+import { softEase, useReducedMotion } from "@/lib/motion";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
+  AnimatePresence,
   motion,
   useScroll,
   useTransform,
@@ -14,9 +17,11 @@ import {
   type MotionValue,
 } from "motion/react";
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -25,9 +30,9 @@ import styles from "./hero.module.css";
 
 export const HERO_COVERS = [
   { file: "wealth-report.webp", title: "财富 · 年度报告", motion: { src: assetPath("/album-covers/wealth-report-r1.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/wealth-report-title.webp"), x: 0.07, y: 0.045, width: 0.86, breathe: 0.025, period: 2.5833335000 } } },
-  { file: "map-footprints.webp", title: "百度地图 · 年度足迹", motion: { src: assetPath("/map-footprints/media/S01-r3-9150d114e1c5.mp4"), positionY: 0.75, title: { src: assetPath("/map-footprints/assets/cover-title.png"), x: 0.14, y: 0.085, width: 0.72, breathe: 0.025, period: 2.6 } } },
-  { file: "little-prince.webp", title: "如流 · 年度回忆", motion: { src: assetPath("/little-prince/a30-video/production/clips/S01.mp4"), positionY: 0.59, title: { src: assetPath("/little-prince/assets/cover-title-2026-no-glow.png"), x: 0.155, y: 0.07, width: 0.69, breathe: 0.025, period: 2.6 } } },
-  { file: "baidu-search.webp", title: "百度 · 搜索年度报告", motion: { src: assetPath("/baidu-report/media/S01-ce46c9a72d42.mp4"), positionY: 0.24, title: { src: assetPath("/baidu-report/assets/cover-title.png"), x: 0.225, y: 0.70, width: 0.60, breathe: 0.025, period: 2.6 } } },
+  { file: "map-footprints.webp", title: "百度地图 · 年度足迹", motion: { src: assetPath("/map-footprints/media/S01-r3-9150d114e1c5.mp4"), positionY: 0.75, title: { src: assetPath("/map-footprints/assets/cover-title.webp"), x: 0.14, y: 0.085, width: 0.72, breathe: 0.025, period: 2.6 } } },
+  { file: "little-prince.webp", title: "如流 · 年度回忆", motion: { src: assetPath("/little-prince/a30-video/production/clips/S01.mp4"), positionY: 0.59, title: { src: assetPath("/little-prince/assets/cover-title-2026-no-glow.webp"), x: 0.155, y: 0.07, width: 0.69, breathe: 0.025, period: 2.6 } } },
+  { file: "baidu-search.webp", title: "百度 · 搜索年度报告", motion: { src: assetPath("/baidu-report/media/S01-ce46c9a72d42.mp4"), positionY: 0.24, title: { src: assetPath("/baidu-report/assets/cover-title.webp"), x: 0.225, y: 0.70, width: 0.60, breathe: 0.025, period: 2.6 } } },
   { file: "cinema-report.webp", title: "观影 · 年度报告", motion: { src: assetPath("/album-covers/cinema-report-r2.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/cinema-report-title.webp"), x: 0.07, y: 0.045, width: 0.86, breathe: 0.025, period: 2.5833335000 } } },
   { file: "music-report.webp", title: "音乐 · 年度报告", motion: { src: assetPath("/album-covers/music-report-r2.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/music-report-title.webp"), x: 0.08, y: 0.1, width: 0.84, breathe: 0.025, period: 2.5833335000 } } },
   { file: "ip-companions.webp", title: "这一年，有搭子真好", motion: { src: assetPath("/album-covers/ip-companions-r1.mp4"), posterHasTitle: false, title: { src: assetPath("/album-covers/ip-companions-title.webp"), x: 0.08, y: 0.315, width: 0.84, breathe: 0.025, period: 2.6 } } },
@@ -451,9 +456,92 @@ export function OrbitField({
   );
 }
 
+function IntroLoader({ progress, canSkip, onSkip }: { progress: number; canSkip: boolean; onSkip: () => void }): ReactNode {
+  return (
+    <motion.div
+      data-intro-loader
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.7, ease: softEase }}
+      role="progressbar"
+      aria-label="正在加载首页"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={progress}
+      className="bg-background fixed inset-0 z-[100] flex items-center justify-center"
+    >
+      <p aria-hidden="true" className="text-foreground absolute top-6 left-6 text-[clamp(88px,15vw,200px)] leading-none font-medium tracking-tighter sm:top-10 sm:left-10">Loading...</p>
+      <div className="relative" style={{ width: "clamp(120px, 14vw, 170px)", aspectRatio: "3 / 4" }}>
+        {Array.from({ length: 8 }, (_, i) => {
+          const shown = progress >= ((i + 1) * 100) / 8;
+          const cover = HERO_DISPLAY_COVERS[(i * 3) % HERO_DISPLAY_COVERS.length];
+          return (
+            <motion.div key={i} initial={false} animate={shown ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }} transition={{ duration: 0.5, ease: softEase }} className="border-border/30 absolute inset-0 overflow-hidden rounded-2xl border">
+              <Image src={cover.src} alt="" width={340} height={453} unoptimized loading="eager" crossOrigin="anonymous" className="h-full w-full object-cover" />
+            </motion.div>
+          );
+        })}
+      </div>
+      {canSkip && <button type="button" onClick={onSkip} className="text-muted-foreground absolute bottom-8 left-6 text-sm underline underline-offset-4 sm:left-10">进入网页</button>}
+      <p aria-hidden="true" className="text-foreground absolute right-6 bottom-6 text-[clamp(88px,15vw,200px)] leading-none font-medium tracking-tighter tabular-nums sm:right-10 sm:bottom-10">{progress}</p>
+    </motion.div>
+  );
+}
+
 export function Hero(): ReactNode {
   const prefersReducedMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
+  const [loading, setLoading] = useState(true);
+  const [settled, setSettled] = useState(0);
+  const [graphicsReady, setGraphicsReady] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [canSkip, setCanSkip] = useState(false);
+  const onGraphicsReady = useCallback(() => setGraphicsReady(true), []);
+  const total = HERO_DISPLAY_COVERS.length + 2;
+  const revealed = prefersReducedMotion || !loading;
+
+  useEffect(() => {
+    let cancelled = false;
+    const done = () => { if (!cancelled) setSettled(count => count + 1); };
+    const images = HERO_DISPLAY_COVERS.map(cover => {
+      const image = new window.Image();
+      image.crossOrigin = "anonymous";
+      image.fetchPriority = "high";
+      image.src = cover.src;
+      image.decode().then(done, done);
+      return image;
+    });
+    document.fonts.ready.then(done, done);
+    const checkViewport = () => {
+      const rect = heroRef.current?.getBoundingClientRect();
+      if (rect && (rect.bottom <= 0 || rect.top >= window.innerHeight)) setGraphicsReady(true);
+    };
+    window.addEventListener("scroll", checkViewport, { passive: true });
+    const viewportCheck = window.setTimeout(checkViewport, 100);
+    const escape = window.setTimeout(() => setCanSkip(true), 8000);
+    return () => { cancelled = true; window.clearTimeout(escape); window.clearTimeout(viewportCheck); window.removeEventListener("scroll", checkViewport); images.forEach(image => { image.onload = null; image.onerror = null; }); };
+  }, []);
+
+  useEffect(() => {
+    if (revealed) return;
+    const cap = Math.round(((settled + Number(graphicsReady)) / total) * 100);
+    const timer = window.setInterval(() => setProgress(value => Math.min(cap, value + 5)), 24);
+    return () => window.clearInterval(timer);
+  }, [settled, graphicsReady, total, revealed]);
+
+  useEffect(() => {
+    if (prefersReducedMotion) { markIntroDone(); return; }
+    if (!loading || progress < 100) return;
+    const timer = window.setTimeout(() => setLoading(false), 180);
+    return () => window.clearTimeout(timer);
+  }, [progress, loading, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (revealed) return;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => { root.style.overflow = overflow; };
+  }, [revealed]);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -473,6 +561,8 @@ export function Hero(): ReactNode {
         <div className="absolute inset-x-0 bottom-0 h-[50%] min-h-[400px]">
           <AlbumRail
             items={HERO_DISPLAY_COVERS}
+            paused={!revealed}
+            onReady={onGraphicsReady}
             startIndex={2}
             aspect={3 / 4}
             size={0.9}
@@ -523,6 +613,9 @@ export function Hero(): ReactNode {
           </div>
         </div>
       </motion.div>
+      <AnimatePresence onExitComplete={markIntroDone}>
+        {!revealed && <IntroLoader key="intro" progress={progress} canSkip={canSkip} onSkip={() => setLoading(false)} />}
+      </AnimatePresence>
     </section>
   );
 }

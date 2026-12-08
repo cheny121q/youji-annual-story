@@ -26,7 +26,7 @@ function usableBlocks(p,l){
 }
 pageModels.forEach((p,i)=>{
  const l=layouts.find(v=>v.id===p.id),page=node('section','page'+(l.light?' light':''),story);page.id=p.id;page.setAttribute('aria-label',(p.title||'').replace(/\n/g,'，'));
- const frame=node('div','viewport',page),image=node('img','backdrop',frame);image.src=`assets/bg-${l.bg}.png`;image.alt='';image.width=750;image.height=1624;image.loading=i<2?'eager':'lazy';
+ const frame=node('div','viewport',page),image=node('img','backdrop',frame);image.src=`assets/bg-${l.bg}.webp`;image.alt='';image.width=750;image.height=1624;image.loading=i<2?'eager':'lazy';
  const blocks=usableBlocks(p,l);blocks.forEach((b,j)=>{
   const tag=b.kind==='button'?'button':b.cls?.includes('title')?'h2':'div';
   const e=node(tag,'block reveal '+(b.cls||'')+(b.kind==='button'?' button':''),frame);setBlock(e,{...b,delay:`${Math.min(j*.04,.24)}s`});

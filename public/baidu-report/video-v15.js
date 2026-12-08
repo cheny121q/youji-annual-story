@@ -9,7 +9,7 @@ window.VideoStory=(()=>{
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const section=p=>document.querySelector(`#page-${p}`),activePage=()=>Number(document.querySelector('.story-page:not([hidden])')?.id.split('-')[1]||1);
  function image(src){if(!images.has(src)){const im=new Image();im.src=src;im.decode().catch(()=>{});images.set(src,im);}return images.get(src);}
- const skies={blue:image('assets/sky-02-clouds-v1.png'),mint:image('assets/sky-03-clouds-v1.png')};
+ const skies={blue:image('assets/sky-02-clouds-v1.webp'),mint:image('assets/sky-03-clouds-v1.webp')};
  function video(src){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';v.src=src;v.setAttribute('aria-hidden','true');decoderBin.append(v);v.load();return v;}
  function ready(v,ms=5000){if(v.readyState>=2&&v.videoWidth)return Promise.resolve(true);return new Promise(resolve=>{const end=ok=>{clearTimeout(timer);v.removeEventListener('loadeddata',yes);v.removeEventListener('error',no);resolve(ok)},yes=()=>end(true),no=()=>end(false),timer=setTimeout(no,ms);v.addEventListener('loadeddata',yes,{once:true});v.addEventListener('error',no,{once:true});});}
  function sky(target,palette){const im=skies[palette||'mint'];if(!im?.complete||!im.naturalWidth)return false;target.globalAlpha=1;target.drawImage(im,0,0,W,H);return true;}

@@ -119,7 +119,7 @@
 .footprint h2,.hotspots h2,.deep h2{font-size:26px}
 
 /* 长条按钮使用用户提供的完整透明毛毡底图。 */
-.primary{background:transparent url("assets/button-felt-blue.png") center/100% 100% no-repeat;box-shadow:none;border-radius:0;min-height:68px;min-width:230px;padding:0 34px;color:#fff;text-align:center;line-height:1.3}
+.primary{background:transparent url("assets/button-felt-blue.webp") center/100% 100% no-repeat;box-shadow:none;border-radius:0;min-height:68px;min-width:230px;padding:0 34px;color:#fff;text-align:center;line-height:1.3}
 .keyword-end .primary{min-height:64px;min-width:250px;font-size:15px}
 .share-actions{gap:4px}
 .share-actions .primary{min-width:242px;min-height:68px}
@@ -159,8 +159,8 @@
 .ui-active .primary,.ui-active .cover-enter .enter-art{animation:ui-button-breathe 3.2s ease-in-out infinite;transform-origin:center}
 @keyframes ui-button-breathe{0%,100%{scale:1}50%{scale:1.025}}
 .primary{position:relative;isolation:isolate}
-.ui-active .primary::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#fff7 50%,transparent 58%) 200% 0/250% 100% no-repeat;mask:url('assets/button-felt-blue.png') center/contain no-repeat;-webkit-mask:url('assets/button-felt-blue.png') center/contain no-repeat;animation:ui-button-sheen 5.2s ease-in-out .8s infinite}
-.ui-active .enter-art::after{content:"";position:absolute;top:-12px;left:0;width:82px;height:82px;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#fff7 50%,transparent 58%) 200% 0/250% 100% no-repeat;mask:url('assets/cover-enter.png') center/contain no-repeat;-webkit-mask:url('assets/cover-enter.png') center/contain no-repeat;animation:ui-button-sheen 5.2s ease-in-out .8s infinite}
+.ui-active .primary::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#fff7 50%,transparent 58%) 200% 0/250% 100% no-repeat;mask:url('assets/button-felt-blue.webp') center/contain no-repeat;-webkit-mask:url('assets/button-felt-blue.webp') center/contain no-repeat;animation:ui-button-sheen 5.2s ease-in-out .8s infinite}
+.ui-active .enter-art::after{content:"";position:absolute;top:-12px;left:0;width:82px;height:82px;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#fff7 50%,transparent 58%) 200% 0/250% 100% no-repeat;mask:url('assets/cover-enter.webp') center/contain no-repeat;-webkit-mask:url('assets/cover-enter.webp') center/contain no-repeat;animation:ui-button-sheen 5.2s ease-in-out .8s infinite}
 @keyframes ui-button-sheen{0%,13%{background-position:200% 0;opacity:0}19%{opacity:.35}42%{background-position:-100% 0;opacity:.35}47%,100%{background-position:-100% 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.ui-active .primary,.ui-active .cover-enter .enter-art,.ui-active .primary::after,.ui-active .enter-art::after{animation:none!important}.primary::after,.enter-art::after{display:none!important}}
 /* 首页毛毡标题与粉色箭头持续轻呼吸，独立于一次性入场动画。 */
@@ -178,14 +178,14 @@
 .ground-composite>.report-header{z-index:40}
 
 /* 仅云与天空：两张全屏背景按视频时间融合，不左右拼接，不跟随地景转动。 */
-.transition-sky{background:#81dcf3 url('assets/sky-02-clouds-v1.png') center/cover no-repeat}
-.transition-sky .sky-destination{background:#c1f8e4 url('assets/sky-03-clouds-v1.png') center/cover no-repeat}
-.transition-sky[data-direction="reverse"]{background:#c1f8e4 url('assets/sky-03-clouds-v1.png') center/cover no-repeat}
-.transition-sky[data-direction="reverse"] .sky-destination{background:#81dcf3 url('assets/sky-02-clouds-v1.png') center/cover no-repeat}
+.transition-sky{background:#81dcf3 url('assets/sky-02-clouds-v1.webp') center/cover no-repeat}
+.transition-sky .sky-destination{background:#c1f8e4 url('assets/sky-03-clouds-v1.webp') center/cover no-repeat}
+.transition-sky[data-direction="reverse"]{background:#c1f8e4 url('assets/sky-03-clouds-v1.webp') center/cover no-repeat}
+.transition-sky[data-direction="reverse"] .sky-destination{background:#81dcf3 url('assets/sky-02-clouds-v1.webp') center/cover no-repeat}
 
 /* 匹配尾帧微动沿用同一云天层；交接保护画布阻止露出原图。 */
-.scene-sky{position:absolute;inset:0;z-index:-1;background:#c1f8e4 url('assets/sky-03-clouds-v1.png') center/cover no-repeat;pointer-events:none}
-.scene-sky[data-palette="blue"]{background:#81dcf3 url('assets/sky-02-clouds-v1.png') center/cover no-repeat}
+.scene-sky{position:absolute;inset:0;z-index:-1;background:#c1f8e4 url('assets/sky-03-clouds-v1.webp') center/cover no-repeat;pointer-events:none}
+.scene-sky[data-palette="blue"]{background:#81dcf3 url('assets/sky-02-clouds-v1.webp') center/cover no-repeat}
 .handoff-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:21;pointer-events:none}
 .design:has(.handoff-canvas)>.report-header{z-index:40}
 /* 持续画布只绘制完整的模型视频帧，不通过透明DOM图层换场。 */
@@ -223,8 +223,8 @@
 
 /* 生成的透明毛毡底图，保留原按钮文字与点击区域。 */
 .share-actions .primary,.share-actions .restart{background-color:transparent;background-repeat:no-repeat;background-position:center;background-size:100% 100%;overflow:visible}
-.share-actions .primary{background-image:url('assets/button-felt-white.png')}
-.share-actions .restart{background-image:url('assets/button-felt-red.png')}
+.share-actions .primary{background-image:url('assets/button-felt-white.webp')}
+.share-actions .restart{background-image:url('assets/button-felt-red.webp')}
 
 /* 固定页眉为 App 图标，视频中的毛毡 du 熊掌保留。 */
 .baidu-logo{width:40px;height:40px;object-fit:contain;border-radius:9px}

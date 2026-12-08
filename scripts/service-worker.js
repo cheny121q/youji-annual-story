@@ -37,11 +37,17 @@ async function store(cacheName, key, response) {
   } finally { pending.delete(key); }
 }
 function usable(response) { return response.ok && response.type !== 'opaque'; }
+function fetchVersioned(request, key) {
+  // File URLs can stay unchanged after compression. A content-versioned network URL
+  // prevents the browser/CDN HTTP cache from supplying bytes from an older deploy.
+  return fetch(new Request(key, request));
+}
+
 async function staticResource(event, key) {
   const cache = await caches.open(staticCache);
   const cached = await cache.match(key);
   if (cached) return cached;
-  const response = await fetch(event.request);
+  const response = await fetchVersioned(event.request, key);
   if (usable(response) && response.status === 200) event.waitUntil(store(staticCache, key, response.clone()));
   return response;
 }
@@ -82,7 +88,7 @@ async function mediaResource(event, key) {
     const response = await rangeResponse(event.request, cached);
     if (response) return response;
   }
-  const response = await fetch(event.request);
+  const response = await fetchVersioned(event.request, key);
   const size = Number(response.headers.get('Content-Length') || 0);
   const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(response.headers.get('Content-Range') || '');
   const completeRange = range && Number(range[1]) === 0 && Number(range[2]) + 1 === Number(range[3]);

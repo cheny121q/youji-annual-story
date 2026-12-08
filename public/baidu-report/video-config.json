@@ -72,8 +72,8 @@
       "sky_layer": true,
       "sky_from": "mint",
       "sky_to": "mint",
-      "sky_from_asset": "assets/sky-03-clouds-v1.png",
-      "sky_to_asset": "assets/sky-04-clouds-v1.png",
+      "sky_from_asset": "assets/sky-03-clouds-v1.webp",
+      "sky_to_asset": "assets/sky-04-clouds-v1.webp",
       "settle_ms": 0,
       "join_ms": 200,
       "handoff_lead": 0.38
@@ -85,8 +85,8 @@
       "sky_layer": true,
       "sky_from": "mint",
       "sky_to": "mint",
-      "sky_from_asset": "assets/sky-04-clouds-v1.png",
-      "sky_to_asset": "assets/sky-05-clouds-v1.png",
+      "sky_from_asset": "assets/sky-04-clouds-v1.webp",
+      "sky_to_asset": "assets/sky-05-clouds-v1.webp",
       "settle_ms": 0,
       "join_ms": 200,
       "handoff_lead": 0.38
@@ -98,8 +98,8 @@
       "sky_layer": true,
       "sky_from": "mint",
       "sky_to": "mint",
-      "sky_from_asset": "assets/sky-05-clouds-v1.png",
-      "sky_to_asset": "assets/sky-06-clouds-v1.png",
+      "sky_from_asset": "assets/sky-05-clouds-v1.webp",
+      "sky_to_asset": "assets/sky-06-clouds-v1.webp",
       "settle_ms": 0,
       "join_ms": 200,
       "handoff_lead": 0.38
@@ -111,8 +111,8 @@
       "sky_layer": true,
       "sky_from": "mint",
       "sky_to": "mint",
-      "sky_from_asset": "assets/sky-06-clouds-v1.png",
-      "sky_to_asset": "assets/sky-07-clouds-v1.png",
+      "sky_from_asset": "assets/sky-06-clouds-v1.webp",
+      "sky_to_asset": "assets/sky-07-clouds-v1.webp",
       "settle_ms": 0,
       "join_ms": 200,
       "handoff_lead": 0.38

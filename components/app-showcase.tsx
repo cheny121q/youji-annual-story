@@ -24,10 +24,10 @@ type Step = {
 };
 
 const CASES = [
-  { title: "如流 · 年度回忆", body: "用年度协作数据，回顾这一年的工作与连接。", logo: assetPath("/little-prince/assets/ruliu-logo.png"), brand: "如流", src: assetPath("/little-prince/index.html"), label: "小王子年度回忆互动 HTML", background: `url(${assetPath("/showcase/little-prince-background.png")})` },
-  { title: "百度 · 搜索年度报告", body: "从搜索足迹出发，回顾用户一年的兴趣与探索。", logo: assetPath("/baidu-report/assets/baidu-horizontal-light.svg"), brand: "百度", src: assetPath("/baidu-report/index.html"), label: "百度搜索年度报告互动 HTML", background: `url(${assetPath("/showcase/baidu-background-v2.png")})` },
-  { title: "千千静听 · 年度听歌报告", body: "用听歌数据，生成用户专属音乐年度报告。", logo: assetPath("/qianqian-report/assets/ttplayer-logo.png"), brand: "千千静听", src: assetPath("/qianqian-report/index.html"), label: "千千静听年度听歌报告互动 HTML", background: `linear-gradient(90deg, rgba(0, 0, 0, .86), rgba(0, 0, 0, .6) 50%, rgba(0, 0, 0, .86)), url(${assetPath("/qianqian-report/assets/background-01.png")})` },
-  { title: "百度地图 · 年度足迹", body: "用出行数据，回顾用户这一年走过的路。", logo: assetPath("/map-footprints/assets/baidu-map-vi-reversed.png"), brand: "百度地图", src: assetPath("/map-footprints/index.html"), label: "百度地图年度足迹互动 HTML", background: `linear-gradient(90deg, rgba(4, 14, 29, .92), rgba(4, 25, 47, .72) 50%, rgba(4, 14, 29, .92)), url(${assetPath("/map-footprints/assets/cover-cars-distant-r3.png")})` },
+  { title: "如流 · 年度回忆", body: "用年度协作数据，回顾这一年的工作与连接。", logo: assetPath("/little-prince/assets/ruliu-logo.png"), brand: "如流", src: assetPath("/little-prince/index.html"), label: "小王子年度回忆互动 HTML", background: `url(${assetPath("/showcase/little-prince-background.webp")})` },
+  { title: "百度 · 搜索年度报告", body: "从搜索足迹出发，回顾用户一年的兴趣与探索。", logo: assetPath("/baidu-report/assets/baidu-horizontal-light.svg"), brand: "百度", src: assetPath("/baidu-report/index.html"), label: "百度搜索年度报告互动 HTML", background: `url(${assetPath("/showcase/baidu-background-v2.webp")})` },
+  { title: "千千静听 · 年度听歌报告", body: "用听歌数据，生成用户专属音乐年度报告。", logo: assetPath("/qianqian-report/assets/ttplayer-logo.png"), brand: "千千静听", src: assetPath("/qianqian-report/index.html"), label: "千千静听年度听歌报告互动 HTML", background: `linear-gradient(90deg, rgba(0, 0, 0, .86), rgba(0, 0, 0, .6) 50%, rgba(0, 0, 0, .86)), url(${assetPath("/qianqian-report/assets/background-01.webp")})` },
+  { title: "百度地图 · 年度足迹", body: "用出行数据，回顾用户这一年走过的路。", logo: assetPath("/map-footprints/assets/baidu-map-vi-reversed.png"), brand: "百度地图", src: assetPath("/map-footprints/index.html"), label: "百度地图年度足迹互动 HTML", background: `linear-gradient(90deg, rgba(4, 14, 29, .92), rgba(4, 25, 47, .72) 50%, rgba(4, 14, 29, .92)), url(${assetPath("/map-footprints/assets/cover-cars-distant-r3.webp")})` },
 ];
 
 const STEPS: Step[] = CASES.map(({ title, body }) => ({ title, body }));

@@ -119,7 +119,7 @@ h2 { font-size: 27px; font-weight: 750; line-height: 1.6; letter-spacing: .2px; 
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.022); }
 }
-.primary { display: inline-flex; align-items: center; justify-content: center; width: 252px; height: 84px; padding: 0 25px; border-radius: 0; background: transparent url("assets/button-felt-blue.png") center / contain no-repeat; color: #fff; border: 0; font-size: 16px; font-weight: 650; text-decoration: none; flex-shrink: 0; }
+.primary { display: inline-flex; align-items: center; justify-content: center; width: 252px; height: 84px; padding: 0 25px; border-radius: 0; background: transparent url("assets/button-felt-blue.webp") center / contain no-repeat; color: #fff; border: 0; font-size: 16px; font-weight: 650; text-decoration: none; flex-shrink: 0; }
 .primary:active { transform: scale(.97); }
 .start {
   position: absolute;

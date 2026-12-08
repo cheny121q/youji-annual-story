@@ -20,7 +20,7 @@
  ];
  const pages=content.map((body,i)=>{
   const section=document.createElement('section');section.className='scene is-entering';section.dataset.scene=String(i+1);section.hidden=true;section.setAttribute('aria-label',titles[i][5]);
-  section.innerHTML=`<img class="background" src="assets/background-${String(i+1).padStart(2,'0')}.png" alt="" draggable="false" ${i?'loading="lazy"':''}>${art(...titles[i])}${body}<div class="page-dots" aria-hidden="true">${titles.map((_,j)=>`<span class="${i===j?'current':''}"></span>`).join('')}</div>`;
+  section.innerHTML=`<img class="background" src="assets/background-${String(i+1).padStart(2,'0')}.webp" alt="" draggable="false" ${i?'loading="lazy"':''}>${art(...titles[i])}${body}<div class="page-dots" aria-hidden="true">${titles.map((_,j)=>`<span class="${i===j?'current':''}"></span>`).join('')}</div>`;
   design.append(section);return section;
  });
  // One shared brand layer stays above scenes and model transitions.

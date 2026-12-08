@@ -2,7 +2,7 @@
    x>=24、x+w<=351、y>=60、底部内容<=762。背景是 750×1624 二倍图。 */
 window.PAINT_LAYOUT = [
  {id:'cover',bg:'01',blocks:[
-  {kind:'image',src:'assets/cover-title-2026-no-glow.png',intrinsicWidth:1685,intrinsicHeight:934,alt:'2026 年度回忆',x:24,y:82,w:327,font:14,cls:'cover-title'},
+  {kind:'image',src:'assets/cover-title-2026-no-glow.webp',intrinsicWidth:1685,intrinsicHeight:934,alt:'2026 年度回忆',x:24,y:82,w:327,font:14,cls:'cover-title'},
   {text:'这一年，从一条消息开始',x:24,y:252,w:327,font:24,cls:'title',align:'center'},
   {text:'一些想法在这里说出口，\n一些事情，从这里有了下文。',x:24,y:294,w:327,font:13,align:'center'},
   {kind:'button',action:'next',text:'翻开我的这一年  ›',x:60,y:668,w:255,font:17,cls:'painted-cta'}]},
@@ -56,9 +56,9 @@ window.PAINT_LAYOUT = [
   {text:'谢谢你，这一年的认真。\n下一段故事，我们继续一起写。',x:24,y:380,w:327,font:13,align:'center'},
   {kind:'button',action:'next',text:'看看我的年度回忆卡  ›',x:60,y:668,w:255,font:15,cls:'painted-cta'}]},
  {id:'card',bg:'11',blocks:[
-  {kind:'image',src:'assets/card-surface.png',asset:'surface',intrinsicWidth:940,intrinsicHeight:1672,x:12,y:67,w:351,font:14,cls:'card-surface'},
+  {kind:'image',src:'assets/card-surface.webp',asset:'surface',intrinsicWidth:940,intrinsicHeight:1672,x:12,y:67,w:351,font:14,cls:'card-surface'},
   {text:'{{year}} 我的年度回忆',x:43,y:368,w:289,font:25,cls:'title',color:'#0c2c66',align:'center'},
-  {kind:'image',src:'assets/card-flourish.png',asset:'flourish',intrinsicWidth:2172,intrinsicHeight:724,x:65,y:384,w:245,font:14,cls:'card-flourish'},
+  {kind:'image',src:'assets/card-flourish.webp',asset:'flourish',intrinsicWidth:2172,intrinsicHeight:724,x:65,y:384,w:245,font:14,cls:'card-flourish'},
   {text:'这一年\n我与伙伴一起向前',lineSizes:[18,21],x:43,y:436,w:289,font:20,cls:'title',color:'#0c2c66',align:'center'},
   {kind:'stats',x:43,y:507,w:289,font:12},
   {text:'每一次回应，都让故事继续。',x:43,y:586,w:289,font:13,color:'#0c2c66',align:'center'},
