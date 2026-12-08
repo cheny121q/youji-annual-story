@@ -214,6 +214,13 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
       doc.removeEventListener("wheel", routeWheel, true);
     };
   };
+  // A cached iframe may finish loading before React attaches its onLoad handler.
+  useEffect(() => {
+    if (frame.current?.contentDocument?.readyState === "complete") {
+      syncPlayback();
+      connectInteraction();
+    }
+  }, []);
   return (
     <motion.div
       className="absolute inset-0"
