@@ -926,6 +926,8 @@ const createRail = (
           video.defaultMuted = true;
           video.loop = false;
           video.playsInline = true;
+          video.setAttribute("playsinline", "");
+          video.setAttribute("muted", "");
           video.preload = "none";
           video.setAttribute("aria-hidden", "true");
           video.dataset.railMotion = item.title ?? String(index);
@@ -953,7 +955,7 @@ const createRail = (
               }
               schedule();
             };
-            title.src = item.motion.title.src;
+            if (item.motion.posterHasTitle === false) title.src = item.motion.title.src;
           }
           picture.motion = { video, canvas: surface, context, title, config: item.motion, time: -1, pending: false, blocked: false, active: false };
           texture.image = surface;
@@ -1267,11 +1269,6 @@ const createRail = (
       }
     }
 
-    if (!readyReported && started && open === 1) {
-      readyReported = true;
-      callbacks.onReady();
-    }
-
     const autoAdvance = open === 1 && settings.autoplay && !settings.paused && !reduced && count() > 1;
     const interval = Math.max(settings.interval, 1);
     const touching = !!press || !!scrub || (settings.pauseOnHover && pointerInside);
@@ -1335,13 +1332,16 @@ const createRail = (
       if (!media) continue;
       const front = index === activeIndex && index === wrap(Math.round(target)) && settled && open === 1;
       // Warm the destination and following card while the current card is shown.
-      const prepare = index === targetIndex || index === wrap(targetIndex + 1);
+      const prepare = index === targetIndex || readyReported && !settings.paused && index === wrap(targetIndex + 1);
+      if (prepare && visible && !reduced && media.title && !media.title.getAttribute("src") && media.config.title) {
+        media.title.src = media.config.title.src;
+      }
       if (prepare && visible && !reduced && !media.config.pending && !media.video.getAttribute("src")) {
         media.video.preload = "auto";
         media.video.src = media.config.src;
         media.video.load();
       }
-      const run = front && visible && !doc.hidden && !reduced && !settings.paused && picture.ready;
+      const run = front && visible && !doc.hidden && !reduced && (!settings.paused || !readyReported) && picture.ready;
       if (!run) {
         media.video.pause();
         media.active = false;
@@ -1367,7 +1367,7 @@ const createRail = (
           media.pending = true;
           const attempt = media.playAttempt = (media.playAttempt ?? 0) + 1;
           media.video.play().then(() => {
-            if (!media.active || !visible || doc.hidden || settingsRef.current.reduced || settingsRef.current.paused) media.video.pause();
+            if (!media.active || !visible || doc.hidden || settingsRef.current.reduced || settingsRef.current.paused && readyReported) media.video.pause();
           }).catch(() => {
             if (attempt !== media.playAttempt) return;
             media.blocked = true;
@@ -1391,7 +1391,7 @@ const createRail = (
         if (run && media.config.title?.breathe) busy = true;
       }
       if (video.currentTime !== media.time) {
-        if (run && video.currentTime > media.time && media.time >= 0) {
+        if (run && !video.paused && !media.pending && video.currentTime > media.time && media.time >= 0) {
           media.playedFor = (media.playedFor ?? 0) + Math.min(video.currentTime - media.time, 0.1);
           media.lastFrameAt = now;
         }
@@ -1580,6 +1580,21 @@ const createRail = (
     paintOverlay(reduced);
 
     renderer.render(scene, camera);
+
+    // Report readiness only after the visible textures and the first decoded video
+    // frame reached this render. WebKit may defer offscreen/paused media decoding.
+    if (!readyReported && started && open === 1) {
+      const center = Math.round(pos);
+      const coversReady = Array.from({ length: reachSide * 2 + 1 }, (_, offset) => pictures[wrap(center + offset - reachSide)])
+        .every(picture => picture?.uploaded);
+      const media = pictures[wrap(center)]?.motion;
+      const frameReady = !media || media.config.pending || reduced ||
+        media.video.readyState >= 2 && !media.video.seeking && (media.playedFor ?? 0) >= 1 / 30;
+      if (coversReady && frameReady) {
+        readyReported = true;
+        callbacks.onReady();
+      }
+    }
 
     if (busy || press || scrub) {
       schedule();
@@ -1802,6 +1817,12 @@ const createRail = (
   const onDown = (event: PointerEvent) => {
     if (!event.isPrimary || event.button > 0) return;
     consumed = false;
+    const media = pictures[wrap(Math.round(target))]?.motion;
+    if (visible && !doc.hidden && !settingsRef.current.paused && !settingsRef.current.reduced && media?.video.getAttribute("src")) {
+      media.blocked = false;
+      media.retryAt = 0;
+      void media.video.play().catch(() => {});
+    }
     if (!settingsRef.current.draggable) return;
     press = {
       id: event.pointerId,

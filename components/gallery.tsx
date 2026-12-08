@@ -1,7 +1,6 @@
 "use client";
 
 import { assetPath } from "@/lib/asset-path";
-import { markPageReady, prepareImages } from "@/lib/page-readiness";
 
 import type { AlbumRailItem } from "@/components/album-rail";
 import { HERO_COVERS } from "@/components/hero";
@@ -167,8 +166,8 @@ function HoverClip({ shot }: { shot: Shot }): ReactNode {
   );
 }
 
-function ShotCard({ shot, id, active, duplicate, onActivate }: {
-  shot: Shot; id: string; active: boolean; duplicate: boolean; onActivate: Activate;
+function ShotCard({ shot, id, active, duplicate, prepared, onActivate }: {
+  shot: Shot; id: string; active: boolean; duplicate: boolean; prepared: boolean; onActivate: Activate;
 }): ReactNode {
   const playable = !!shot.motion && !shot.motion.pending;
   return (
@@ -189,7 +188,7 @@ function ShotCard({ shot, id, active, duplicate, onActivate }: {
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
         <Image
           src={shot.poster}
-          loading="eager"
+          loading={prepared ? "eager" : "lazy"}
           alt={shot.title ?? shot.alt}
           width={600}
           height={800}
@@ -205,8 +204,8 @@ function ShotCard({ shot, id, active, duplicate, onActivate }: {
   );
 }
 
-function MarqueeRow({ shots, direction, row, activeCard, onActivate }: {
-  shots: Shot[]; direction: 1 | -1; row: string; activeCard: string | null; onActivate: Activate;
+function MarqueeRow({ shots, direction, row, activeCard, prepared, onActivate }: {
+  shots: Shot[]; direction: 1 | -1; row: string; activeCard: string | null; prepared: boolean; onActivate: Activate;
 }): ReactNode {
   const prefersReducedMotion = useReducedMotion();
   const rowRef = useRef<HTMLDivElement>(null);
@@ -249,7 +248,7 @@ function MarqueeRow({ shots, direction, row, activeCard, onActivate }: {
 
   const cards = (copy: number) => shots.map((shot) => {
     const id = `${row}-${copy}-${shot.src}`;
-    return <ShotCard key={id} shot={shot} id={id} active={visible && activeCard === id} duplicate={copy !== 0} onActivate={onActivate} />;
+    return <ShotCard key={id} shot={shot} id={id} active={visible && activeCard === id} duplicate={copy !== 0} prepared={prepared} onActivate={onActivate} />;
   });
 
   return (
@@ -268,13 +267,7 @@ function MarqueeRow({ shots, direction, row, activeCard, onActivate }: {
 
 export function Gallery(): ReactNode {
   const sectionRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    let cancelled = false;
-    prepareImages([...ROW_A, ...ROW_B].map(shot => shot.poster)).then(() => {
-      if (!cancelled) markPageReady("gallery-images");
-    });
-    return () => { cancelled = true; };
-  }, []);
+  const nearby = useInView(sectionRef, { margin: "1000px 0px", once: true });
   const visible = useInView(sectionRef);
   const [activeCard, setActiveCard] = useState<string | null>(null);
   const onActivate = useCallback<Activate>((id, active) => {
@@ -298,8 +291,8 @@ export function Gallery(): ReactNode {
         />
       </div>
       <div className="mt-14 flex flex-col gap-10">
-        <MarqueeRow shots={ROW_A} direction={1} row="a" activeCard={visible ? activeCard : null} onActivate={onActivate} />
-        <MarqueeRow shots={ROW_B} direction={-1} row="b" activeCard={visible ? activeCard : null} onActivate={onActivate} />
+        <MarqueeRow shots={ROW_A} direction={1} row="a" activeCard={visible ? activeCard : null} prepared={nearby} onActivate={onActivate} />
+        <MarqueeRow shots={ROW_B} direction={-1} row="b" activeCard={visible ? activeCard : null} prepared={nearby} onActivate={onActivate} />
       </div>
     </section>
   );

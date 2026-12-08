@@ -2,7 +2,6 @@
 
 import { assetPath } from "@/lib/asset-path";
 import { useIntroDone } from "@/lib/intro";
-import { markPageReady, prepareImages } from "@/lib/page-readiness";
 
 import { SectionHeading } from "@/components/section-heading";
 import { scrollByInput, scrollToPosition, settleOuterScroll } from "@/components/smooth-scroll";
@@ -58,12 +57,12 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   const clearInteraction = useRef<() => void>(() => {});
   const advanceCase = useRef(onCaseChange);
   useEffect(() => { advanceCase.current = onCaseChange; }, [onCaseChange]);
-  const [loaded, setLoaded] = useState(index === 0);
+  const [loaded, setLoaded] = useState(false);
   const [frameReady, setFrameReady] = useState(false);
   const [retryAvailable, setRetryAvailable] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const introDone = useIntroDone();
-  const isNearby = useInView(frame, { margin: "1200px 0px" });
+  const isNearby = useInView(frame, { margin: "200px 0px" });
   const wasVisible = useRef(false);
   const needsReset = useRef(false);
   const isInView = useInView(frame, { amount: 0.25 });
@@ -94,18 +93,13 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     if (!isInView) resetCase();
     wasVisible.current = visible;
   };
-  // The first story is part of Loading. Prepare the other covers ahead of scroll,
-  // staggered after entry so their downloads do not compete with the first view.
+  // Keep case decoders and artwork out of the homepage's critical network path.
+  // Prepare the active case as the visitor approaches, on both desktop and mobile.
   useEffect(() => {
-    if (!active || !isNearby || loaded) return;
+    if (!introDone || !active || !isNearby || loaded) return;
     const timer = window.setTimeout(() => setLoaded(true), 0);
     return () => window.clearTimeout(timer);
-  }, [active, isNearby, loaded]);
-  useEffect(() => {
-    if (!introDone || index === 0) return;
-    const timer = window.setTimeout(() => setLoaded(true), index * 700);
-    return () => window.clearTimeout(timer);
-  }, [introDone, index]);
+  }, [introDone, active, isNearby, loaded]);
   const onPlaybackChange = useEffectEvent(syncPlayback);
   useEffect(() => {
     const timer = window.setTimeout(() => onPlaybackChange(), 0);
@@ -256,19 +250,6 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     void child.VideoStory?.prepareCover?.();
     child.MapReportVideo?.prepareCover?.();
     void child.QianqianVideo?.prepareCover();
-    if (index !== 0) return;
-    const doc = child.document;
-    const coverImages = [...doc.querySelectorAll<HTMLImageElement>("#cover img, #site-header img")];
-    coverImages.forEach(image => { image.loading = "eager"; });
-    void Promise.allSettled([
-      doc.fonts.ready,
-      ...coverImages.map(image => image.decode()),
-      child.RecapVideo?.prepare("cover"),
-    ]).then(async () => {
-      await child.RecapVideo?.waitForFrame().catch(() => {});
-      // Ignore an iframe replaced during the desktop/mobile layout handoff.
-      if (frame.current?.contentDocument === doc) markPageReady("first-case");
-    });
   };
   const onDocumentReady = useEffectEvent(onFrameLoad);
   // Bind at DOM readiness: the load event can wait indefinitely for slow media.
@@ -283,7 +264,18 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
       if (connected !== doc) { connected = doc; onDocumentReady(); }
       const page = doc.querySelector<HTMLElement>("#cover, .story-page:not([hidden]), .scene:not([hidden]), .page:not([hidden])");
       const image = page?.querySelector<HTMLImageElement>(".backdrop, .artwork, .background");
-      if (page && image?.complete && image.naturalWidth > 0) { setFrameReady(true); window.clearInterval(timer); }
+      const artwork = page ? [...page.querySelectorAll<HTMLImageElement>("img")].filter(item => item.loading !== "lazy") : [];
+      const artworkReady = artwork.every(item => item.complete && item.naturalWidth > 0);
+      const pageVisible = page && !page.classList.contains("is-entering") && Number(child.getComputedStyle(page).opacity) > 0;
+      if (pageVisible && image?.complete && image.naturalWidth > 0 && artworkReady && doc.fonts.status === "loaded") {
+        // Let WebKit composite the decoded artwork before removing the cover.
+        void Promise.all(artwork.map(item => item.decode())).then(() => {
+          child.requestAnimationFrame(() => child.requestAnimationFrame(() => {
+            if (frame.current?.contentDocument === doc) setFrameReady(true);
+          }));
+        }).catch(() => { if (frame.current?.contentDocument === doc) setRetryAvailable(true); });
+        window.clearInterval(timer);
+      }
     };
     const timer = window.setInterval(check, 250);
     const retry = window.setTimeout(() => setRetryAvailable(true), 12000);
@@ -321,13 +313,17 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
 
 function ShowcaseBackdrop({ active = true, index = 0 }: { active?: boolean; index?: number }): ReactNode {
   const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const nearby = useInView(ref, { margin: "200px 0px", once: true });
+  const introDone = useIntroDone();
   return (
     <motion.div
+      ref={ref}
       aria-hidden="true"
       data-showcase-backdrop
       data-backdrop-case={index}
       className={styles.backdrop}
-      style={{ backgroundImage: CASES[index].background }}
+      style={{ backgroundImage: introDone && nearby ? CASES[index].background : undefined }}
       initial={false}
       animate={{ opacity: active ? 1 : 0 }}
       transition={reduce ? { duration: 0 } : CASE_TRANSITION}
@@ -528,14 +524,6 @@ export function AppShowcase(): ReactNode {
   const isDesktop = useIsDesktop(1024);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [activeCase, setActiveCase] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    const sources = CASES.flatMap(item => [item.logo, ...[...item.background.matchAll(/url\(([^)]+)\)/g)].map(match => match[1])]);
-    prepareImages(sources).then(() => {
-      if (!cancelled) markPageReady("showcase-images");
-    });
-    return () => { cancelled = true; };
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
