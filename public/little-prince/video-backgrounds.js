@@ -5,12 +5,12 @@
 function attach(scene){
  if(new URLSearchParams(location.search).get('layers')==='pilot')return;
  const entry=window.RECAP_VIDEO_ASSETS?.[scene.p.id];if(!entry?.src)return;
- const video=document.createElement('video');video.className='scene-video';video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.poster=scene.bg.src;video.setAttribute('aria-hidden','true');
+ const video=document.createElement('video');video.className='scene-video';video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='none';video.setAttribute('aria-hidden','true');
  const record={scene,video,ready:false,active:false};records.set(scene.p.id,record);scene.backgroundVideo=record;
  scene.videoReady=new Promise(resolve=>{
   let settled=false;const finish=value=>{if(!settled){settled=true;clearTimeout(timer);resolve(value);}};
   const restore=()=>{record.ready=false;video.style.opacity='0';scene.p.dataset.backgroundMode='image';scene.foreground.querySelectorAll('.card-surface,.card-flourish').forEach(e=>e.style.visibility='');finish(false);};
-  let timer;record.load=()=>{if(record.started)return;record.started=true;timer=setTimeout(()=>finish(false),25000);video.src=entry.src;video.load();};
+  let timer;record.load=()=>{if(record.started)return;record.started=true;timer=setTimeout(()=>finish(false),25000);video.preload='auto';if(scene.bg.getAttribute('src'))video.poster=scene.bg.src;video.src=entry.src;video.load();};
   video.addEventListener('loadeddata',()=>{record.ready=true;video.style.opacity='1';scene.p.dataset.backgroundMode='video';if(scene.p.id==='card')scene.foreground.querySelectorAll('.card-surface,.card-flourish').forEach(e=>e.style.visibility='hidden');finish(true);},{once:true});
   video.addEventListener('error',restore);scene.background.append(video);
  });
@@ -18,8 +18,7 @@ function attach(scene){
 function prepare(id){const r=records.get(id);if(!r)return Promise.resolve(false);r.load?.();return r.scene.videoReady;}
 function prepareAll(){return Promise.all([...records.keys()].map(prepare));}
 function setActive(ids){
- const keys=[...records.keys()];
- for(const id of ids){const i=keys.indexOf(id);for(const neighbor of [i-1,i,i+1])if(keys[neighbor])prepare(keys[neighbor]);}
+ for(const id of ids)prepare(id);
  for(const [id,r]of records){r.active=ids.includes(id);if(!r.active)r.video.pause();}
 }
 function draw(scene,time,{reduced,playing,seeking}){

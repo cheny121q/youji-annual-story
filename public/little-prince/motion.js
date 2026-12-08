@@ -14,7 +14,7 @@ function mount({story,pages,layouts,header}){
   if(!['interactive','auto','video'].includes(mode))mode='interactive';
   let raf=0,last=0,clock=0,sceneTime=0,transition=null,loading=false,hidden=document.hidden,playing=window.parent===window;
   let wheel=0,wheelAt=0,lastWheel=0,wheelBlocked=false,gesture=null,suppressClickUntil=0,loadToken=0,seeking=false;
-  const seen=new Set(),pending=new Set();
+  const seen=new Set();
   const sequence=(q.get('sequence')||'').split(',').map(id=>ids.indexOf(id)).filter(i=>i>=0);
   const playback=sequence.length?sequence:pages.map((_,i)=>i);
   const bridge=document.createElement('div');bridge.id='scene-bridge';bridge.setAttribute('aria-hidden','true');
@@ -184,8 +184,18 @@ function mount({story,pages,layouts,header}){
   let activeKey="";
   function activate(a,b=null){
     const key=`${a}:${b}`;if(key===activeKey)return;activeKey=key;
-    window.RecapVideo?.setActive([a,b].filter(i=>i!==null).map(i=>ids[i]));
-    for(const i of [a-1,a])if(ids[i]&&ids[i+1]){window.RecapTransitions?.prepare(ids[i],ids[i+1]);window.RecapTransitions?.prepare(ids[i+1],ids[i]);}
+    const visible=[a,b].filter(i=>i!==null);
+    const artwork=Promise.all(visible.map(i=>window.RecapArtwork?.prepare(i)));
+    window.RecapVideo?.setActive(visible.map(i=>ids[i]));
+    // The current cover gets the network first. Prepare just the next page and
+    // forward transition after the current artwork has reached the compositor.
+    if(b===null)artwork.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+      if(activeKey!==key)return;
+      const next=a+1;if(!layers[next])return;
+      void window.RecapArtwork?.prepare(next).catch(()=>{});
+      void window.RecapVideo?.prepare(ids[next]);
+      void window.RecapTransitions?.prepare(ids[a],ids[next]);
+    },500)))).catch(()=>{});
     const set=new Set([a,b].filter(i=>i!==null));
     layers.forEach((l,i)=>{
       const active=i===a,trans=b!==null&&set.has(i),near=Math.abs(i-a)===1;
@@ -194,8 +204,7 @@ function mount({story,pages,layouts,header}){
       l.p.inert=!active||b!==null;l.p.setAttribute('aria-hidden',String(!active||b!==null));
       if(!set.has(i)){l.p.style.opacity=0;l.bg.style.willChange='auto';}
     });
-    // Preload only the neighborhood; distant effects never receive rendering work.
-    [a-1,a,a+1,b].filter(i=>i!==null&&layers[i]).forEach(i=>{const bg=layers[i].bg;bg.loading='eager';if(!bg.complete&&!pending.has(i)){pending.add(i);bg.decode().catch(()=>{}).finally(()=>pending.delete(i));}});
+    // Distant scenes retain their deferred URLs, including decorative artwork.
   }
   function updateHeader(index){header.classList.toggle('on-light',layouts.find(l=>l.id===ids[index])?.light===true);}
   function draw(){
@@ -224,7 +233,7 @@ function mount({story,pages,layouts,header}){
     if(typeof target==='string')target=ids.indexOf(target);
     if(!Number.isInteger(target)||target<0||target>=pages.length||target===current||transition||loading||document.querySelector('dialog[open]'))return false;
     loading=true;const token=++loadToken;
-    try{const img=layers[target].bg;img.loading='eager';await img.decode();await layers[target].originalReady;await window.RecapVideo?.prepare(ids[target]);await layers[target].videoReady;await window.RecapTransitions?.prepare(ids[current],ids[target]);}
+    try{await window.RecapArtwork?.prepare(target);const img=layers[target].bg;img.loading='eager';await img.decode();await layers[target].originalReady;await window.RecapVideo?.prepare(ids[target]);await layers[target].videoReady;await window.RecapTransitions?.prepare(ids[current],ids[target]);}
     catch(e){loading=false;const status=document.querySelector('#status');status.textContent='画面加载失败，请再次翻页';status.classList.add('show');setTimeout(()=>status.classList.remove('show'),3000);return false;}
     if(token!==loadToken)return false;
     loading=false;seeking=false;const duration=durationFor(current,target);layers[target].mediaOffset=duration*(1-C.stages.entryStart)-mediaLeadFor(current,target,duration);transition={from:current,to:target,elapsed:0,outTime:sceneTime,duration};draw();schedule();return true;
@@ -300,7 +309,7 @@ function mount({story,pages,layouts,header}){
   new ResizeObserver(resize).observe(layers[0].frame);
   const state=()=>({current,id:ids[current],mode,playing,loading,reduced,clock,sceneTime,transition:transition?{from:transition.from,to:transition.to,progress:clamp(transition.elapsed/(reduced?160:(transition.duration||C.transition)))}:null,rendered:transition?[ids[transition.from],ids[transition.to]]:[ids[current]],duration:playback.reduce((sum,index,j)=>sum+readingFor(index)+(j<playback.length-1?durationFor(index,playback[j+1]):0),0)});
   Object.assign(api,{go,play,pause,seek,setMode,state,config:C,
-    async prepare(){await document.fonts.ready;await Promise.all(layers.map(l=>l.originalReady));await window.RecapVideo?.prepareAll();await Promise.all(layers.map(l=>l.videoReady));await window.RecapTransitions?.prepareAll();await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>{i.loading='eager';return i.decode();}));},
+    async prepare(){await window.RecapArtwork?.prepareAll();await document.fonts.ready;await Promise.all(layers.map(l=>l.originalReady));await window.RecapVideo?.prepareAll();await Promise.all(layers.map(l=>l.videoReady));await window.RecapTransitions?.prepareAll();await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>{i.loading='eager';return i.decode();}));},
     async renderFrame(ms){await api.prepare();seek(ms);await window.RecapVideo?.waitForFrame();await window.RecapTransitions?.waitForFrame();return state();}
   });
   resize();if(mode!=='interactive')timeline(0);draw();schedule();

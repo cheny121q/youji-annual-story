@@ -45,6 +45,7 @@ let caseBoundaryWheelAt = -Infinity;
 type DemoWindow = Window & {
   RecapMotion?: { pause: () => void; play: () => void; state?: () => { current: number; loading: boolean; transition: unknown } };
   PAINT_MODEL?: { pages: string[] };
+  RecapArtwork?: { isReady: (index: number) => boolean };
   VideoStory?: { update: () => void; setActive?: (active: boolean) => void; prepareCover?: () => Promise<unknown> };
   RecapVideo?: { prepare: (id: string) => Promise<unknown>; waitForFrame: () => Promise<unknown> };
   QianqianVideo?: { prepareCover: () => Promise<unknown> };
@@ -52,7 +53,7 @@ type DemoWindow = Window & {
   MapReportVideo?: { setActive: (active: boolean) => void; prepareCover?: () => void };
 };
 
-function DemoScreen({ index, active, onCaseChange }: { index: number; active: boolean; onCaseChange: (index: number) => void }): ReactNode {
+function DemoScreen({ index, active, prepareAhead, onCaseChange }: { index: number; active: boolean; prepareAhead: boolean; onCaseChange: (index: number) => void }): ReactNode {
   const frame = useRef<HTMLIFrameElement>(null);
   const clearInteraction = useRef<() => void>(() => {});
   const advanceCase = useRef(onCaseChange);
@@ -62,7 +63,7 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   const [retryAvailable, setRetryAvailable] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const introDone = useIntroDone();
-  const isNearby = useInView(frame, { margin: "200px 0px" });
+  const isNearby = useInView(frame, { margin: "800px 0px" });
   const wasVisible = useRef(false);
   const needsReset = useRef(false);
   const isInView = useInView(frame, { amount: 0.25 });
@@ -96,10 +97,10 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   // Keep case decoders and artwork out of the homepage's critical network path.
   // Prepare the active case as the visitor approaches, on both desktop and mobile.
   useEffect(() => {
-    if (!introDone || !active || !isNearby || loaded) return;
+    if (!introDone || !active || !(isInView || prepareAhead && isNearby) || loaded) return;
     const timer = window.setTimeout(() => setLoaded(true), 0);
     return () => window.clearTimeout(timer);
-  }, [introDone, active, isNearby, loaded]);
+  }, [introDone, active, prepareAhead, isNearby, isInView, loaded]);
   const onPlaybackChange = useEffectEvent(syncPlayback);
   useEffect(() => {
     const timer = window.setTimeout(() => onPlaybackChange(), 0);
@@ -265,9 +266,10 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
       const page = doc.querySelector<HTMLElement>("#cover, .story-page:not([hidden]), .scene:not([hidden]), .page:not([hidden])");
       const image = page?.querySelector<HTMLImageElement>(".backdrop, .artwork, .background");
       const artwork = page ? [...page.querySelectorAll<HTMLImageElement>("img")].filter(item => item.loading !== "lazy") : [];
-      const artworkReady = artwork.every(item => item.complete && item.naturalWidth > 0);
+      const artworkReady = artwork.every(item => item.complete && item.naturalWidth > 0) &&
+        (index !== 0 || !child.RecapArtwork || child.RecapArtwork.isReady(0));
       const pageVisible = page && !page.classList.contains("is-entering") && Number(child.getComputedStyle(page).opacity) > 0;
-      if (pageVisible && image?.complete && image.naturalWidth > 0 && artworkReady && doc.fonts.status === "loaded") {
+      if (pageVisible && image?.complete && image.naturalWidth > 0 && artworkReady && (index === 0 || doc.fonts.status === "loaded")) {
         // Let WebKit composite the decoded artwork before removing the cover.
         void Promise.all(artwork.map(item => item.decode())).then(() => {
           child.requestAnimationFrame(() => child.requestAnimationFrame(() => {
@@ -280,7 +282,7 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
     const timer = window.setInterval(check, 250);
     const retry = window.setTimeout(() => setRetryAvailable(true), 12000);
     return () => { window.clearInterval(timer); window.clearTimeout(retry); };
-  }, [loaded, reloadKey]);
+  }, [loaded, reloadKey, index]);
   return (
     <motion.div
       className="absolute inset-0"
@@ -524,6 +526,16 @@ export function AppShowcase(): ReactNode {
   const isDesktop = useIsDesktop(1024);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [activeCase, setActiveCase] = useState(0);
+  const [prepareAhead, setPrepareAhead] = useState(false);
+  useEffect(() => {
+    const approach = () => {
+      if (window.scrollY <= 80) return;
+      setPrepareAhead(true);
+      window.removeEventListener("scroll", approach);
+    };
+    window.addEventListener("scroll", approach, { passive: true });
+    return () => window.removeEventListener("scroll", approach);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
@@ -591,7 +603,7 @@ export function AppShowcase(): ReactNode {
               <div className="relative">
                 <div className="relative z-10 flex translate-y-6 flex-col items-center gap-7" data-phone-group>
                   <PhoneFrame pinned>
-                    {CASES.map((item, index) => <DemoScreen key={item.src} index={index} active={activeCase === index} onCaseChange={changeCase} />)}
+                    {CASES.map((item, index) => <DemoScreen key={item.src} index={index} active={activeCase === index} prepareAhead={prepareAhead} onCaseChange={changeCase} />)}
                   </PhoneFrame>
                   <div className="flex items-center gap-2" aria-hidden="true">
                     {STEPS.map((step, i) => (
@@ -630,7 +642,7 @@ export function AppShowcase(): ReactNode {
               <div className={`${styles.stage} ${styles.mobileStage} mt-8 flex justify-center`}>
                 <ShowcaseBackdrop index={index} />
                 <div className={styles.content}>
-                  <PhoneFrame><DemoScreen index={index} active onCaseChange={changeCase} /></PhoneFrame>
+                  <PhoneFrame><DemoScreen index={index} active prepareAhead={prepareAhead} onCaseChange={changeCase} /></PhoneFrame>
                 </div>
                 <ShowcaseNote />
               </div>

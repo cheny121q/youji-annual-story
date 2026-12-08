@@ -26,14 +26,14 @@ function usableBlocks(p,l){
 }
 pageModels.forEach((p,i)=>{
  const l=layouts.find(v=>v.id===p.id),page=node('section','page'+(l.light?' light':''),story);page.id=p.id;page.setAttribute('aria-label',(p.title||'').replace(/\n/g,'，'));
- const frame=node('div','viewport',page),image=node('img','backdrop',frame);image.src=`assets/bg-${l.bg}.webp`;image.alt='';image.width=750;image.height=1624;image.loading=i<2?'eager':'lazy';
+ const frame=node('div','viewport',page),image=node('img','backdrop',frame);image.dataset.src=`assets/bg-${l.bg}.webp`;if(i===0)image.src=image.dataset.src;image.alt='';image.width=750;image.height=1624;image.loading=i===0?'eager':'lazy';
  const blocks=usableBlocks(p,l);blocks.forEach((b,j)=>{
   const tag=b.kind==='button'?'button':b.cls?.includes('title')?'h2':'div';
   const e=node(tag,'block reveal '+(b.cls||'')+(b.kind==='button'?' button':''),frame);setBlock(e,{...b,delay:`${Math.min(j*.04,.24)}s`});
   if(b.kind==='image'){
    const isCover=b.cls==='cover-title',art=isCover?node('span','title-art-wrap',e):e;
-   const img=node('img',isCover?'title-art':'layer-art',art);img.src=b.src;img.alt=b.alt||'';img.width=b.intrinsicWidth||1774;img.height=b.intrinsicHeight||887;
-   if(isCover){const shine=node('span','title-shine',art);shine.setAttribute('aria-hidden','true');const highlight=node('img','title-art title-shine-art',shine);highlight.src=b.src;highlight.alt='';highlight.width=img.width;highlight.height=img.height;}
+   const img=node('img',isCover?'title-art':'layer-art',art);img.dataset.src=b.src;if(i===0)img.src=b.src;img.alt=b.alt||'';img.width=b.intrinsicWidth||1774;img.height=b.intrinsicHeight||887;
+   if(isCover){const shine=node('span','title-shine',art);shine.setAttribute('aria-hidden','true');const highlight=node('img','title-art title-shine-art',shine);highlight.dataset.src=b.src;if(i===0)highlight.src=b.src;highlight.alt='';highlight.width=img.width;highlight.height=img.height;}
   }
   else if(b.kind==='button'){if(b.cls==='painted-cta'){node('span','button-face',e,b.text);}else if(b.icon){buttonIcon(e,b.icon);node('span','button-label',e,b.text);}else e.textContent=b.text;e.addEventListener('click',()=>b.action==='save'?save(e):b.action==='save-video'?saveVideo():go(b.action==='replay'?0:i+1));}
   else if(b.kind==='stats'){e.classList.add('card-stats');const rows=metrics();if(!rows.length)e.textContent='新的连接，正在发生。';rows.forEach(v=>{const col=node('div','card-stat',e);const num=node('b','',col);window.RecapCounters.mount(num,d[v.field]);node('small','',num,v.unit);node('span','',col,v.label);});}
@@ -43,6 +43,19 @@ pageModels.forEach((p,i)=>{
  const nav=node('nav','page-nav',frame);nav.setAttribute('aria-label','翻页');const btn=node('button','',nav,i<n-1?'⌃':'↺');btn.setAttribute('aria-label',i<n-1?'下一页':'回到封面');btn.addEventListener('click',()=>go(i<n-1?i+1:0));node('span','count',nav,`${String(i+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}`);
 });
 const pages=[...story.children];
+// Setting a lazy src is not sufficient for stacked scenes or video posters in
+// Safari. Distant pages receive no URL until navigation actually prepares them.
+const preparedArtwork=new Map(),readyArtwork=new Set();
+function prepareArtwork(index){
+ const page=pages[index];if(!page)return Promise.resolve();
+ if(preparedArtwork.has(index))return preparedArtwork.get(index);
+ const images=[...page.querySelectorAll('img')];
+ for(const image of images){image.loading='eager';if(!image.getAttribute('src')&&image.dataset.src)image.src=image.dataset.src;}
+ if(index===0){const button=new Image();button.src='assets/cover-button.webp';images.push(button);}
+ const promise=Promise.all(images.filter(image=>image.getAttribute('src')).map(image=>image.decode())).then(()=>{readyArtwork.add(index);}).catch(error=>{preparedArtwork.delete(index);throw error;});
+ preparedArtwork.set(index,promise);return promise;
+}
+window.RecapArtwork={prepare:prepareArtwork,isReady:index=>readyArtwork.has(index),prepareAll:()=>Promise.all(pages.map((_,index)=>prepareArtwork(index)))};
 function size(){pages.forEach(p=>{const f=p.firstElementChild,w=f.clientWidth,h=f.clientHeight,sx=(w-48)/327,sy=(h-110)/702;f.style.setProperty('--u',Math.min(sx,sy)+'px');f.querySelectorAll('.block').forEach(e=>{const b=JSON.parse(e.dataset.layout);if(p.id==='card'){const u=Math.min(sx,sy);e.style.left=(w/2+(b.x-187.5)*u)+'px';e.style.top=(60+(b.y-60)*u)+'px';e.style.width=(b.w*u)+'px';}else{e.style.left=(24+(b.x-24)*sx)+'px';e.style.top=(60+(b.y-60)*sy)+'px';e.style.width=(b.w*sx)+'px';}});});}new ResizeObserver(size).observe(story);size();
 function go(i){return window.RecapMotion?.go(i);}
 const dialog=document.getElementById('poster');document.getElementById('close').addEventListener('click',()=>dialog.close());
@@ -66,15 +79,18 @@ async function save(button){
 // Music starts on the first user gesture when autoplay is restricted.
 const audio=document.getElementById('background-music'),music=document.getElementById('music-toggle');
 audio.src=cfg.music?.src||'assets/eternal-hope.mp3';audio.volume=Math.max(0,Math.min(1,cfg.music?.volume??.28));
-let musicWanted=true;let resuming=false;let caseActive=window.parent===window;
+let musicWanted=true;let resuming=false;let caseActive=window.parent===window,coverReady=false;
 function syncMusic(){const playing=!audio.paused&&!audio.ended;music.classList.toggle('is-playing',playing);music.setAttribute('aria-pressed',String(playing));music.setAttribute('aria-label',playing?'关闭背景音乐':'播放背景音乐');}
-async function playMusic(){if(!musicWanted||resuming||document.hidden||!caseActive)return;resuming=true;try{await audio.play();if(!caseActive||document.hidden||!musicWanted)audio.pause();}catch{}finally{resuming=false;syncMusic();}}
-music.addEventListener('click',()=>{if(!audio.paused){musicWanted=false;audio.pause();}else{musicWanted=true;playMusic();}syncMusic();});
-const unlockMusic=event=>{if(event.target.closest?.('#music-toggle'))return;if(musicWanted&&audio.paused)playMusic();};
+async function playMusic(){if(!musicWanted||resuming||document.hidden||!caseActive||!coverReady)return;resuming=true;try{await audio.play();if(!caseActive||document.hidden||!musicWanted)audio.pause();}catch{}finally{resuming=false;syncMusic();}}
+music.addEventListener('click',()=>{coverReady=true;if(!audio.paused){musicWanted=false;audio.pause();}else{musicWanted=true;playMusic();}syncMusic();});
+const unlockMusic=event=>{if(event.target.closest?.('#music-toggle'))return;if(readyArtwork.has(0))coverReady=true;if(musicWanted&&audio.paused)playMusic();};
 document.addEventListener('pointerdown',unlockMusic,{passive:true});document.addEventListener('touchstart',unlockMusic,{passive:true});document.addEventListener('keydown',unlockMusic);
 ['play','pause','ended'].forEach(event=>audio.addEventListener(event,syncMusic));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();window.RecapCounters.finishAll();}else if(musicWanted)playMusic();});syncMusic();playMusic();
 window.RecapMusic={setActive(value){caseActive=value;if(caseActive)playMusic();else audio.pause();syncMusic();}};
 window.PAINT_MODEL={pages:pageModels.map(p=>p.id),has,metrics};
 window.RecapMotion.mount({story,pages,layouts,header});
+// Optional audio starts after the essential cover has painted; it must not
+// compete with that cover's images on a slow connection.
+void prepareArtwork(0).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{coverReady=true;playMusic();},750)))).catch(()=>{});
 })();
