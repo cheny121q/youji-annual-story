@@ -40,8 +40,9 @@ export const HERO_COVERS = [
 }));
 
 const IMAGE_COUNT = HERO_COVERS.length;
-const HERO_DISPLAY_COVERS: AlbumRailItem[] = HERO_COVERS.map((cover) =>
-  cover.src.endsWith("/map-footprints.webp")
+// Homepage cards start on the exact composited video frame, never the design original.
+const HERO_DISPLAY_COVERS: AlbumRailItem[] = HERO_COVERS.map((cover) => {
+  const item: AlbumRailItem = cover.src.endsWith("/map-footprints.webp")
     ? {
         src: assetPath("/album-covers/music-beat-report-r1.webp"),
         alt: "2026年度听歌报告，黑胶唱片与彩色节拍器",
@@ -49,8 +50,14 @@ const HERO_DISPLAY_COVERS: AlbumRailItem[] = HERO_COVERS.map((cover) =>
         subtitle: "2026 年度故事",
         motion: { src: assetPath("/album-covers/music-beat-report-titled-r1.mp4"), posterHasTitle: true },
       }
-    : cover
-);
+    : cover;
+  const filename = item.src.split("/").pop()!;
+  return {
+    ...item,
+    src: assetPath(`/album-covers/video-first-frames/${filename}`),
+    motion: item.motion ? { ...item.motion, posterHasTitle: true } : undefined,
+  };
+});
 
 type Ring = {
   /** Radius in vmax units (responsive) */
