@@ -1,6 +1,7 @@
 "use client";
 
 import { assetPath } from "@/lib/asset-path";
+import { decodeImages, markStartupReady, markStartupPending } from "@/lib/startup-readiness";
 
 import type { AlbumRailItem } from "@/components/album-rail";
 import { HERO_COVERS } from "@/components/hero";
@@ -267,7 +268,13 @@ function MarqueeRow({ shots, direction, row, activeCard, prepared, onActivate }:
 
 export function Gallery(): ReactNode {
   const sectionRef = useRef<HTMLElement>(null);
-  const nearby = useInView(sectionRef, { margin: "1000px 0px", once: true });
+  useEffect(() => {
+    let cancelled = false;
+    void decodeImages([...ROW_A, ...ROW_B].map(shot => shot.poster)).then(() => {
+      if (!cancelled) markStartupReady("gallery");
+    }).catch(() => {});
+    return () => { cancelled = true; markStartupPending("gallery"); };
+  }, []);
   const visible = useInView(sectionRef);
   const [activeCard, setActiveCard] = useState<string | null>(null);
   const onActivate = useCallback<Activate>((id, active) => {
@@ -291,8 +298,8 @@ export function Gallery(): ReactNode {
         />
       </div>
       <div className="mt-14 flex flex-col gap-10">
-        <MarqueeRow shots={ROW_A} direction={1} row="a" activeCard={visible ? activeCard : null} prepared={nearby} onActivate={onActivate} />
-        <MarqueeRow shots={ROW_B} direction={-1} row="b" activeCard={visible ? activeCard : null} prepared={nearby} onActivate={onActivate} />
+        <MarqueeRow shots={ROW_A} direction={1} row="a" activeCard={visible ? activeCard : null} prepared onActivate={onActivate} />
+        <MarqueeRow shots={ROW_B} direction={-1} row="b" activeCard={visible ? activeCard : null} prepared onActivate={onActivate} />
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { markIntroDone } from "@/lib/intro";
+import { STARTUP_SECTIONS, useStartupReadyCount } from "@/lib/startup-readiness";
 import Image from "next/image";
 import { assetPath } from "@/lib/asset-path";
 
@@ -101,7 +102,8 @@ export function Hero(): ReactNode {
   const [canSkip, setCanSkip] = useState(false);
   const [failed, setFailed] = useState(false);
   const onGraphicsReady = useCallback(() => setGraphicsReady(true), []);
-  const total = HERO_DISPLAY_COVERS.length + 2;
+  const startupReady = useStartupReadyCount();
+  const total = HERO_DISPLAY_COVERS.length + 2 + STARTUP_SECTIONS;
   const revealed = prefersReducedMotion || !loading;
 
   useEffect(() => {
@@ -127,7 +129,7 @@ export function Hero(): ReactNode {
   }, []);
 
   const readiness = useRef(0);
-  useEffect(() => { readiness.current = (settled + Number(graphicsReady)) / total; }, [settled, graphicsReady, total]);
+  useEffect(() => { readiness.current = (settled + Number(graphicsReady) + startupReady) / total; }, [settled, graphicsReady, startupReady, total]);
   useEffect(() => {
     if (revealed) return;
     const started = performance.now();

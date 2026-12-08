@@ -2,6 +2,7 @@
 
 import { assetPath } from "@/lib/asset-path";
 import { useIntroDone } from "@/lib/intro";
+import { decodeImages, markStartupReady, markStartupPending } from "@/lib/startup-readiness";
 
 import { SectionHeading } from "@/components/section-heading";
 import { scrollByInput, scrollToPosition, settleOuterScroll } from "@/components/smooth-scroll";
@@ -53,7 +54,7 @@ type DemoWindow = Window & {
   MapReportVideo?: { setActive: (active: boolean) => void; prepareCover?: () => void };
 };
 
-function DemoScreen({ index, active, prepareAhead, onCaseChange }: { index: number; active: boolean; prepareAhead: boolean; onCaseChange: (index: number) => void }): ReactNode {
+function DemoScreen({ index, active, onCaseChange }: { index: number; active: boolean; onCaseChange: (index: number) => void }): ReactNode {
   const frame = useRef<HTMLIFrameElement>(null);
   const clearInteraction = useRef<() => void>(() => {});
   const advanceCase = useRef(onCaseChange);
@@ -63,17 +64,7 @@ function DemoScreen({ index, active, prepareAhead, onCaseChange }: { index: numb
   const [retryAvailable, setRetryAvailable] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const introDone = useIntroDone();
-  const isNearby = useInView(frame, { margin: "800px 0px" });
-  const wasVisible = useRef(false);
-  const needsReset = useRef(false);
   const isInView = useInView(frame, { amount: 0.25 });
-  const resetCase = () => {
-    if (!needsReset.current) return;
-    needsReset.current = false;
-    setFrameReady(false);
-    clearInteraction.current();
-    setLoaded(false);
-  };
   const syncPlayback = () => {
     const child = frame.current?.contentWindow as DemoWindow | null;
     if (!child || !frame.current?.contentDocument) return;
@@ -88,19 +79,13 @@ function DemoScreen({ index, active, prepareAhead, onCaseChange }: { index: numb
       child.RecapMotion?.pause();
       child.document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((media) => media.pause());
     }
-    if (visible) needsReset.current = false;
-    else if (wasVisible.current) needsReset.current = true;
-    // Reset only after the outgoing case is hidden, avoiding a reload flash.
-    if (!isInView) resetCase();
-    wasVisible.current = visible;
   };
-  // Keep case decoders and artwork out of the homepage's critical network path.
-  // Prepare the active case as the visitor approaches, on both desktop and mobile.
+  // Start every case alongside the homepage, after hydration has chosen the
+  // desktop/mobile layout. Keep its document for subsequent case switches.
   useEffect(() => {
-    if (!introDone || !active || !(isInView || prepareAhead && isNearby) || loaded) return;
-    const timer = window.setTimeout(() => setLoaded(true), 0);
-    return () => window.clearTimeout(timer);
-  }, [introDone, active, prepareAhead, isNearby, isInView, loaded]);
+    const timer = window.requestAnimationFrame(() => setLoaded(true));
+    return () => window.cancelAnimationFrame(timer);
+  }, []);
   const onPlaybackChange = useEffectEvent(syncPlayback);
   useEffect(() => {
     const timer = window.setTimeout(() => onPlaybackChange(), 0);
@@ -257,7 +242,10 @@ function DemoScreen({ index, active, prepareAhead, onCaseChange }: { index: numb
   // Recheck on every mount/reload, including returning to a previously unloaded case.
   useEffect(() => {
     if (!loaded) return;
+    markStartupPending(`case-${index}`);
     let connected: Document | null = null;
+    let cancelled = false;
+    const warming = new Set<HTMLVideoElement>();
     const check = () => {
       const child = frame.current?.contentWindow as DemoWindow | null;
       const doc = frame.current?.contentDocument;
@@ -269,19 +257,38 @@ function DemoScreen({ index, active, prepareAhead, onCaseChange }: { index: numb
       const artworkReady = artwork.every(item => item.complete && item.naturalWidth > 0) &&
         (index !== 0 || !child.RecapArtwork || child.RecapArtwork.isReady(0));
       const pageVisible = page && !page.classList.contains("is-entering") && Number(child.getComputedStyle(page).opacity) > 0;
+      const coverVideo = page?.querySelector<HTMLVideoElement>("video.scene-video") ?? doc.querySelector<HTMLVideoElement>(".model-decoders video");
+      const needsVideo = !child.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (needsVideo && (!coverVideo || coverVideo.readyState < 2)) {
+        // Safari may only fetch metadata for an offscreen paused video. A short
+        // muted play prepares the decoder; inactive cases are paused immediately.
+        if (coverVideo?.getAttribute("src") && !warming.has(coverVideo)) {
+          warming.add(coverVideo);
+          coverVideo.muted = true;
+          void coverVideo.play().then(() => onPlaybackChange()).catch(() => {}).finally(() => warming.delete(coverVideo));
+        }
+        return;
+      }
       if (pageVisible && image?.complete && image.naturalWidth > 0 && artworkReady && (index === 0 || doc.fonts.status === "loaded")) {
-        // Let WebKit composite the decoded artwork before removing the cover.
         void Promise.all(artwork.map(item => item.decode())).then(() => {
-          child.requestAnimationFrame(() => child.requestAnimationFrame(() => {
-            if (frame.current?.contentDocument === doc) setFrameReady(true);
-          }));
-        }).catch(() => { if (frame.current?.contentDocument === doc) setRetryAvailable(true); });
+          if (cancelled || frame.current?.contentDocument !== doc) return;
+          onPlaybackChange();
+          // Readiness here means decoded content. Waiting for an offscreen iframe
+          // animation frame would deadlock Safari's visibility-based scheduling.
+          setFrameReady(true);
+          markStartupReady(`case-${index}`);
+        }).catch(() => { if (!cancelled) setRetryAvailable(true); });
         window.clearInterval(timer);
       }
     };
     const timer = window.setInterval(check, 250);
     const retry = window.setTimeout(() => setRetryAvailable(true), 12000);
-    return () => { window.clearInterval(timer); window.clearTimeout(retry); };
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.clearTimeout(retry);
+      markStartupPending(`case-${index}`);
+    };
   }, [loaded, reloadKey, index]);
   return (
     <motion.div
@@ -292,7 +299,6 @@ function DemoScreen({ index, active, prepareAhead, onCaseChange }: { index: numb
       initial={false}
       animate={{ opacity: active ? 1 : 0 }}
       transition={CASE_TRANSITION}
-      onAnimationComplete={() => { if (!active) resetCase(); }}
       style={{ pointerEvents: active ? "auto" : "none", zIndex: active ? 1 : 0 }}
     >
       <iframe
@@ -315,17 +321,13 @@ function DemoScreen({ index, active, prepareAhead, onCaseChange }: { index: numb
 
 function ShowcaseBackdrop({ active = true, index = 0 }: { active?: boolean; index?: number }): ReactNode {
   const reduce = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const nearby = useInView(ref, { margin: "200px 0px", once: true });
-  const introDone = useIntroDone();
   return (
     <motion.div
-      ref={ref}
       aria-hidden="true"
       data-showcase-backdrop
       data-backdrop-case={index}
       className={styles.backdrop}
-      style={{ backgroundImage: introDone && nearby ? CASES[index].background : undefined }}
+      style={{ backgroundImage: CASES[index].background }}
       initial={false}
       animate={{ opacity: active ? 1 : 0 }}
       transition={reduce ? { duration: 0 } : CASE_TRANSITION}
@@ -526,15 +528,11 @@ export function AppShowcase(): ReactNode {
   const isDesktop = useIsDesktop(1024);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [activeCase, setActiveCase] = useState(0);
-  const [prepareAhead, setPrepareAhead] = useState(false);
   useEffect(() => {
-    const approach = () => {
-      if (window.scrollY <= 80) return;
-      setPrepareAhead(true);
-      window.removeEventListener("scroll", approach);
-    };
-    window.addEventListener("scroll", approach, { passive: true });
-    return () => window.removeEventListener("scroll", approach);
+    let cancelled = false;
+    const sources = CASES.flatMap(item => [item.logo, ...[...item.background.matchAll(/url\(([^)]+)\)/g)].map(match => match[1])]);
+    void decodeImages(sources).then(() => { if (!cancelled) markStartupReady("showcase"); }).catch(() => {});
+    return () => { cancelled = true; markStartupPending("showcase"); };
   }, []);
 
   const { scrollYProgress } = useScroll({
@@ -603,7 +601,7 @@ export function AppShowcase(): ReactNode {
               <div className="relative">
                 <div className="relative z-10 flex translate-y-6 flex-col items-center gap-7" data-phone-group>
                   <PhoneFrame pinned>
-                    {CASES.map((item, index) => <DemoScreen key={item.src} index={index} active={activeCase === index} prepareAhead={prepareAhead} onCaseChange={changeCase} />)}
+                    {CASES.map((item, index) => <DemoScreen key={item.src} index={index} active={activeCase === index} onCaseChange={changeCase} />)}
                   </PhoneFrame>
                   <div className="flex items-center gap-2" aria-hidden="true">
                     {STEPS.map((step, i) => (
@@ -642,7 +640,7 @@ export function AppShowcase(): ReactNode {
               <div className={`${styles.stage} ${styles.mobileStage} mt-8 flex justify-center`}>
                 <ShowcaseBackdrop index={index} />
                 <div className={styles.content}>
-                  <PhoneFrame><DemoScreen index={index} active prepareAhead={prepareAhead} onCaseChange={changeCase} /></PhoneFrame>
+                  <PhoneFrame><DemoScreen index={index} active onCaseChange={changeCase} /></PhoneFrame>
                 </div>
                 <ShowcaseNote />
               </div>
