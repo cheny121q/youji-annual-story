@@ -1,0 +1,244 @@
+:root{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#23332f;background:#d4ece8;font-synthesis:none}*{box-sizing:border-box}body{margin:0}html,body{width:100%;height:100%;overflow:hidden}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer;border:0}button:focus-visible,a:focus-visible{outline:3px solid #155cff;outline-offset:4px}.story{width:100%;height:100svh;position:relative;outline:none;overflow:hidden;touch-action:pan-x pinch-zoom;overscroll-behavior:none}.story-page{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#d4ece8}.story-page[hidden]{display:none}.h5-stage{position:relative;width:min(100vw,calc(100svh * 414 / 896),520px);aspect-ratio:414/896;overflow:hidden;flex-shrink:0;box-shadow:0 0 70px #224b4930}.design{width:414px;height:896px;position:absolute;inset:0;transform:scale(var(--scale,1));transform-origin:top left;overflow:hidden;isolation:isolate}.artwork{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:fill;pointer-events:none}.report-header{position:absolute;top:38px;left:26px;right:26px;display:flex;align-items:center;justify-content:space-between;color:#234c65;font-size:13px;letter-spacing:1px}.report-brand{font-size:18px;letter-spacing:-.5px;color:#164cb1;font-weight:800}.report-brand b{color:#263b42;margin-left:4px}.home{width:28px;height:28px;border-radius:50%;background:#ffffff70;color:#315a69;display:grid;place-items:center;font-size:24px;line-height:1}.copy{position:absolute;left:32px;right:32px;top:145px;font-size:16px;line-height:1.95}.copy p{margin:0}.copy .spaced{margin-top:22px}.copy .small-gap{margin-top:20px}.number{font-family:"Arial Rounded MT Bold","DIN Alternate","Arial",sans-serif;font-size:38px;line-height:1;color:var(--accent);font-weight:800;vertical-align:-2px;letter-spacing:-1.1px;margin:0 3px;font-variant-numeric:tabular-nums}.number.medium{font-size:30px}h1,h2,p{margin:0}h2{font-size:25px;line-height:1.5;letter-spacing:.3px;font-weight:800;margin-top:16px}.accent{color:var(--accent)}.align-right{text-align:right}.closing{font-size:16px;font-weight:600}.nickname{position:absolute;left:33px;top:104px;font-size:14px}.cover-copy{position:absolute;left:38px;top:553px}.year{font-size:30px;line-height:1;color:#1479d1;font-weight:900;font-family:"Arial Rounded MT Bold",sans-serif;font-style:italic}.cover-copy h1{font-size:43px;line-height:1.28;letter-spacing:1px;font-weight:900;margin:13px 0 10px;color:#182f32;text-shadow:0 1px #fff8}.cover-sub{font-size:16px;letter-spacing:1px}.primary{display:inline-flex;align-items:center;justify-content:center;background:#2162f2;color:white;border-radius:28px;font-size:16px;min-height:48px;min-width:186px;padding:0 25px;font-weight:600;box-shadow:0 5px 12px #1365d21c}.cover-copy .primary{margin-top:24px}.sample{font-size:11px;color:#446d66;letter-spacing:.3px;text-align:center}.cover-sample{position:absolute;bottom:31px;width:100%}.page-nav{position:absolute;left:0;bottom:24px;width:100%;text-align:center;color:#fff;font-size:11px;text-shadow:0 1px 5px #235022}.next-page{padding:0 20px;background:transparent;color:inherit;text-shadow:inherit;font-size:12px}.chevrons{display:block;font-family:Arial;font-size:24px;line-height:17px;transform:rotate(-90deg);margin-bottom:7px}.pager{position:absolute;right:21px;bottom:28px;color:#fff;font:12px Arial;text-shadow:0 1px 5px #235022}.footprint{top:157px}.footprint h2{font-size:28px;margin-top:18px}.hotspots{top:143px}.hotspots h2{font-size:27px;margin-top:23px}.memory{margin-top:31px;font-size:14px}.memory .search-lines{font-size:14px;line-height:2;color:#3a6851;margin:9px 0 12px}.night{top:145px}.night-time{margin-top:26px!important;white-space:nowrap}.night-query{margin-top:21px!important;font-size:15px}.night-query span{font-weight:600}.night-ending{margin-top:33px}.night-ending h2{font-size:24px;margin-top:5px}.deep{top:145px}.deep>p+ p{margin-top:12px}.deep-more{margin:27px 0 25px}.deep h2{margin-top:3px;font-size:28px}.life{top:151px}.place-pair{margin-top:23px;line-height:2.1;font-size:19px}.place-pair strong{font-size:23px;color:#8d642b}.life-end{margin-top:26px!important;font-size:15px}.life h2{margin-top:8px}.shopping{top:151px}.product{margin-top:28px;font-size:15px}.shopping-end{margin-top:34px!important}.shopping h2{margin-top:6px;font-size:27px}.keyword-title{position:absolute;left:32px;top:104px}.keyword-title p{font-size:16px}.keyword-title h2{font-size:27px;margin-top:7px}.keyword{position:absolute;color:white;font-size:34px;text-shadow:0 2px 2px #0001;letter-spacing:4px}.k1{top:255px;left:85px;transform:rotate(-12deg)}.k2{top:383px;left:234px;color:#765400;transform:rotate(3deg)}.k3{top:563px;left:92px;transform:rotate(-10deg)}.keyword-end{position:absolute;top:727px;width:100%;text-align:center}.keyword-end p{font-size:14px}.keyword-end h2{font-size:23px;margin:5px 0 16px}.keyword-end .primary{min-height:44px;font-size:15px}.share-copy{position:absolute;top:206px;left:57px;right:57px;text-align:center;color:#344441}.share-name{font-size:14px;color:#57737c}.share-eyebrow{font-size:14px;margin-top:17px;letter-spacing:2px;color:#3578a4}.share-copy h1{font-size:35px;font-weight:900;line-height:1.45;color:#1554b8;margin-top:15px;letter-spacing:1px}.share-keywords{margin-top:18px;color:#407abd;font-size:17px;font-weight:600;letter-spacing:3px}.share-text{font-size:15px;line-height:1.9;margin-top:22px}.share-wish{font-size:17px;font-weight:600;margin-top:18px}.share-actions{position:absolute;top:732px;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}.restart{background:transparent;font-size:14px;color:#33687a;padding:4px 15px}.share-sample{position:absolute;bottom:38px;width:100%}#status{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);font-size:14px;background:#123d46e8;color:white;border-radius:18px;padding:8px 18px;pointer-events:none;white-space:nowrap}#status:empty{display:none}dialog{border:0;border-radius:18px;max-width:360px;width:90vw;padding:26px;text-align:center;color:#33444b}dialog::backdrop{background:#102c3ac4}dialog p{font-size:15px;margin-bottom:16px}dialog img{max-height:65svh;max-width:100%;display:block;margin:auto}dialog a{display:inline-block;margin-top:18px;color:#165bdc}.close{position:absolute;right:7px;top:5px;background:transparent;font-size:28px;color:#52616a}
+@media print{html,body,.story{height:auto;overflow:visible;background:white}.story-page,.story-page[hidden]{display:flex;position:relative;width:414px;height:896px;break-after:page}.h5-stage{width:414px;box-shadow:none}.design{transform:none!important}.page-nav,.pager,.home,#status,dialog{display:none!important}}
+
+/* 热点文案在插画主花朵上方结束，关键词页仅保留主按钮。 */
+.hotspots{top:137px}.hotspots .spaced{margin-top:15px}.hotspots h2{margin-top:15px}.memory{margin-top:15px}.memory .search-lines{line-height:1.7;margin-top:6px}
+
+.deep-more{margin-bottom:17px}
+
+/* 首页按参考采用左侧标题与独立圆形进入按钮。 */
+.baidu-logo{display:block;width:96px;height:auto;object-fit:contain}
+.report-header{justify-content:flex-start}
+.cover-copy{top:590px;left:38px}
+.cover-copy .year{font-size:32px;letter-spacing:-1px;color:#078dc9;text-shadow:1px 2px 0 #0764a535}
+.cover-copy h1{font-size:46px;line-height:1.28;letter-spacing:1px;margin:12px 0 0;font-weight:900;color:#172e2c;text-shadow:1px 2px 0 #fff9}
+.cover-enter{position:absolute;top:712px;right:35px;width:64px;height:64px;min-width:0;border-radius:50%;padding:15px;background:#ff315e;color:white;box-shadow:none;display:grid;place-items:center}
+.cover-enter svg{width:34px;height:34px;pointer-events:none}
+.enter-label{position:absolute;top:73px;left:-10px;right:-10px;text-align:center;color:#23332f;font-size:14px;font-weight:400;white-space:nowrap}
+/* 内容页逐屏统一阅读轴：足迹/热点/生活左对齐，深夜/探索/消费右对齐。 */
+.footprint,.hotspots,.life{text-align:left}
+.footprint .align-right,.hotspots .align-right,.life .align-right{text-align:inherit}
+.night,.deep,.shopping{text-align:right}
+.keyword-title{left:32px;right:32px;text-align:left}
+.keyword-end{left:32px;right:32px;width:auto;text-align:left}
+.share-copy{text-align:left;left:64px;right:56px}
+.share-copy .share-keywords{letter-spacing:2px}
+
+/* 文案限定在各原画的留白区域，保留主体上方的间距。 */
+.page-nav,.next-page,.chevrons{text-shadow:none;box-shadow:none;filter:none}
+.footprint{top:134px}
+.hotspots{top:118px}
+.night{top:112px}
+.night-time{margin-top:19px!important}
+.night-query{margin-top:16px!important}
+.night-ending{margin-top:23px}
+.deep{top:114px}
+.deep-more{margin-top:21px;margin-bottom:14px}
+.deep-more .small-gap{margin-top:14px}
+.life{top:119px}
+.life .place-pair{margin-top:17px}
+.life .life-end{margin-top:20px!important}
+.shopping{top:115px}
+.shopping .product{margin-top:23px}
+.shopping .shopping-end{margin-top:25px!important}
+.keyword-title{top:94px}
+.share-copy{top:199px}
+.share-eyebrow{margin-top:13px}
+.share-copy h1{margin-top:12px}
+.share-keywords{margin-top:14px}
+.share-text{margin-top:17px}
+.share-wish{margin-top:13px}
+.share-copy{top:195px}
+.share-copy h1{line-height:1.3}
+.share-text{margin-top:12px}
+.share-wish{margin-top:7px}
+/* 关键词绑定原画形状中心，角度跟随各物件表面。 */
+.keyword{width:130px;text-align:center;line-height:1;letter-spacing:3px;transform-origin:center;text-shadow:none}
+.k1{left:132px;top:284px;transform:translate(-50%,-50%) rotate(-13deg)}
+.k2{left:278px;top:421px;transform:translate(-50%,-50%) rotate(3deg)}
+.k3{left:136px;top:591px;transform:translate(-50%,-50%) rotate(-13deg)}
+
+/* 以各符号的可用正面为中心，文字在各自区域内双向居中。 */
+.keyword{display:flex;align-items:center;justify-content:center;width:150px;height:64px;padding-left:3px;line-height:1;white-space:nowrap}
+.k1{left:132px;top:284px;transform:translate(-50%,-50%) rotate(-13deg)}
+.k2{left:276px;top:424px;transform:translate(-50%,-50%) rotate(3deg)}
+.k3{left:134px;top:594px;transform:translate(-50%,-50%) rotate(-13deg)}
+
+/* 按用户指定方向修订三个词的位置。 */
+.k1{left:142px;top:284px;transform:translate(-50%,-50%) rotate(-13deg)}
+.k2{left:266px;top:414px;transform:translate(-50%,-50%) rotate(3deg)}
+.k3{left:144px;top:584px;transform:translate(-50%,-50%) rotate(-13deg)}
+
+.cover-copy .cover-art-title{width:282px;margin:11px 0 0;line-height:0;text-shadow:none}
+.cover-art-title img{display:block;width:100%;height:auto}
+.cover-enter{right:25px;top:746px;width:58px;height:58px;padding:12px}
+.cover-enter .enter-label{top:66px}
+
+/* 抵消标题PNG左侧约100原始像素留白，使字面与年份左边缘一致。 */
+.cover-art-title img{margin-left:-17px}
+
+/* 首页底部文案与按钮作为一组上移24设计像素。 */
+.cover-copy{top:566px}
+.cover-enter{top:722px}
+
+/* 毛毡按钮与说明作为一组，底部对齐首页主标题字面。 */
+.cover-enter{top:671px;right:25px;width:64px;height:86px;padding:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px}
+.enter-art{position:relative;display:block;width:64px;height:64px;overflow:hidden;flex-shrink:0}
+.enter-art img{position:absolute;width:85px;height:85px;max-width:none;left:-9px;top:-9px;pointer-events:none}
+.cover-enter .enter-label{position:static;display:block;font-size:14px;line-height:16px;color:#23332f;white-space:nowrap}
+
+.cover-copy .year{margin-left:6px}
+/* 完整显示按钮原图，透明边缘保留，不使用裁切容器。 */
+.cover-enter{top:669px;height:88px;gap:0}
+.enter-art{width:82px;height:74px;overflow:visible}
+.enter-art img{position:static;display:block;width:82px;height:82px;max-width:none;object-fit:contain}
+.cover-enter .enter-label{line-height:14px}
+
+.cover-copy .year{font-size:38px}
+.cover-enter{top:657px}
+
+/* 仅上移按钮图，说明文字保持原位置。 */
+.cover-enter{top:669px}
+.enter-art img{transform:translateY(-12px)}
+
+/* 内容大标题统一符号与主题色；引号外悬，汉字对齐正文阅读轴。 */
+.copy h2,.keyword-title h2,.keyword-end h2{color:var(--accent)}
+.copy h2{font-size:24px;letter-spacing:0;line-height:1.5}
+.footprint h2{font-size:27px}
+.hotspots h2{font-size:26px}
+.deep h2{font-size:26px}
+.shopping h2{font-size:25px}
+.keyword-end h2{font-size:22px}
+.share-copy h1{font-size:31px;letter-spacing:0;color:var(--accent)}
+.quote-line{display:block}
+.hotspots .quote-line{margin-left:-.5em}
+.night .quote-line{margin-right:-.5em}
+
+/* 强调句单行展示，长句在文案层精简。 */
+.copy h2{white-space:nowrap;font-size:23px}
+.footprint h2,.hotspots h2,.deep h2{font-size:26px}
+
+/* 长条按钮使用用户提供的完整透明毛毡底图。 */
+.primary{background:transparent url("assets/button-felt-blue.png") center/100% 100% no-repeat;box-shadow:none;border-radius:0;min-height:68px;min-width:230px;padding:0 34px;color:#fff;text-align:center;line-height:1.3}
+.keyword-end .primary{min-height:64px;min-width:250px;font-size:15px}
+.share-actions{gap:4px}
+.share-actions .primary{min-width:242px;min-height:68px}
+
+/* 按底图2172:724（3:1）等比显示，禁止背景双轴拉伸。 */
+.primary,.keyword-end .primary,.share-actions .primary{width:252px;height:84px;min-width:0;min-height:0;padding:0;background-size:contain;flex-shrink:0;font-size:15px}
+.share-actions{gap:0}
+
+/* 按钮可见蓝色边缘与上方文案左对齐，等比缩小底座。 */
+.keyword-end .primary{width:236px;height:78.6667px;margin-left:-14px;font-size:14px}
+
+/* 关键词页仅保留按钮，上移并水平居中。 */
+.keyword-end{top:730px;left:0;right:0;width:100%;text-align:center}
+.keyword-end .primary{margin:0}
+
+/* 年份在下方标题图片的整体宽度内居中。 */
+.cover-copy .year{width:282px;margin-left:-17px;text-align:center}
+
+/* 关键词文字跟随新版元素实测位移，保留此前人工选定的横向位置与角度。 */
+.k1{left:142px;top:343px;transform:translate(-50%,-50%) rotate(-13deg)}
+.k2{left:266px;top:473px;transform:translate(-50%,-50%) rotate(3deg)}
+.k3{left:144px;top:643px;transform:translate(-50%,-50%) rotate(-13deg)}
+
+/* 首页年份按最新要求恢复视觉左对齐。 */
+.cover-copy .year{width:auto;margin-left:6px;text-align:left}
+/* 模型视频独立于文字、Logo及按钮；媒体不可用时原图保底。 */
+.scene-video,.transition-video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;pointer-events:none;z-index:-1}
+.scene-video.ready{opacity:1}
+.transition-video{z-index:20}
+.transition-video.ready{opacity:1}
+.bridging>.copy,.bridging>.keyword,.bridging>.keyword-title,.bridging>.keyword-end,.bridging>.share-copy,.bridging>.share-actions,.bridging>.cover-copy,.bridging>.cover-enter,.bridging>.nickname,.bridging>.page-nav{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.scene-video,.transition-video{display:none}}
+/* 独立UI动效，所有组保留原排版和旋转；只有当前页循环。 */
+.ui-counter{display:inline-grid;position:relative;white-space:nowrap}
+.counter-reserve,.counter-value{grid-area:1/1;font:inherit;letter-spacing:inherit;line-height:inherit}
+.counter-reserve{visibility:hidden}.counter-value{text-align:right}
+.ui-active .primary,.ui-active .cover-enter .enter-art{animation:ui-button-breathe 3.2s ease-in-out infinite;transform-origin:center}
+@keyframes ui-button-breathe{0%,100%{scale:1}50%{scale:1.025}}
+.primary{position:relative;isolation:isolate}
+.ui-active .primary::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#fff7 50%,transparent 58%) 200% 0/250% 100% no-repeat;mask:url('assets/button-felt-blue.png') center/contain no-repeat;-webkit-mask:url('assets/button-felt-blue.png') center/contain no-repeat;animation:ui-button-sheen 5.2s ease-in-out .8s infinite}
+.ui-active .enter-art::after{content:"";position:absolute;top:-12px;left:0;width:82px;height:82px;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#fff7 50%,transparent 58%) 200% 0/250% 100% no-repeat;mask:url('assets/cover-enter.png') center/contain no-repeat;-webkit-mask:url('assets/cover-enter.png') center/contain no-repeat;animation:ui-button-sheen 5.2s ease-in-out .8s infinite}
+@keyframes ui-button-sheen{0%,13%{background-position:200% 0;opacity:0}19%{opacity:.35}42%{background-position:-100% 0;opacity:.35}47%,100%{background-position:-100% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.ui-active .primary,.ui-active .cover-enter .enter-art,.ui-active .primary::after,.ui-active .enter-art::after{animation:none!important}.primary::after,.enter-art::after{display:none!important}}
+/* 首页毛毡标题与粉色箭头持续轻呼吸，独立于一次性入场动画。 */
+.ui-active .cover-art-title img{animation:cover-title-breathe 3.8s ease-in-out infinite;transform-origin:center center}
+.ui-active .cover-enter .enter-art{animation:cover-arrow-breathe 3.2s ease-in-out infinite;transform-origin:center center}
+@keyframes cover-title-breathe{0%,100%{scale:1}50%{scale:1.018}}
+@keyframes cover-arrow-breathe{0%,100%{scale:1}50%{scale:1.035}}
+@media(prefers-reduced-motion:reduce){.ui-active .cover-art-title img,.ui-active .cover-enter .enter-art{animation:none!important}}
+
+/* 2→3新试片：全屏独立天空、透明模型地景、固定Logo。 */
+.transition-sky{position:absolute;inset:0;z-index:19;pointer-events:none;background:linear-gradient(180deg,#3bc8f4 0%,#aeeefa 42%,#fdf9d7 78%);opacity:0;transition:opacity 140ms linear;overflow:hidden}
+.transition-sky .sky-destination{position:absolute;inset:0;background:linear-gradient(180deg,#b9f9e4 0%,#ccffe7 45%,#f6ffcf 80%);opacity:0}
+.transition-sky[data-direction="reverse"]{background:linear-gradient(180deg,#b9f9e4 0%,#ccffe7 45%,#f6ffcf 80%)}
+.transition-sky[data-direction="reverse"] .sky-destination{background:linear-gradient(180deg,#3bc8f4 0%,#aeeefa 42%,#fdf9d7 78%)}
+.ground-composite>.report-header{z-index:40}
+
+/* 仅云与天空：两张全屏背景按视频时间融合，不左右拼接，不跟随地景转动。 */
+.transition-sky{background:#81dcf3 url('assets/sky-02-clouds-v1.png') center/cover no-repeat}
+.transition-sky .sky-destination{background:#c1f8e4 url('assets/sky-03-clouds-v1.png') center/cover no-repeat}
+.transition-sky[data-direction="reverse"]{background:#c1f8e4 url('assets/sky-03-clouds-v1.png') center/cover no-repeat}
+.transition-sky[data-direction="reverse"] .sky-destination{background:#81dcf3 url('assets/sky-02-clouds-v1.png') center/cover no-repeat}
+
+/* 匹配尾帧微动沿用同一云天层；交接保护画布阻止露出原图。 */
+.scene-sky{position:absolute;inset:0;z-index:-1;background:#c1f8e4 url('assets/sky-03-clouds-v1.png') center/cover no-repeat;pointer-events:none}
+.scene-sky[data-palette="blue"]{background:#81dcf3 url('assets/sky-02-clouds-v1.png') center/cover no-repeat}
+.handoff-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:21;pointer-events:none}
+.design:has(.handoff-canvas)>.report-header{z-index:40}
+/* 持续画布只绘制完整的模型视频帧，不通过透明DOM图层换场。 */
+.model-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100svh * 414 / 896),520px);aspect-ratio:414/896;height:auto;z-index:0;pointer-events:none;display:none;background:#b8f5e6}
+.model-canvas-active .model-display{display:block}
+.model-canvas-active .story-page{z-index:1;background:transparent}
+.model-canvas-active .story-page .artwork{visibility:hidden}
+.model-canvas-active .story-page .scene-video,.model-canvas-active .story-page .transition-video,.model-canvas-active .story-page .transition-sky,.model-canvas-active .story-page .scene-sky,.model-canvas-active .story-page .handoff-canvas{display:none!important}
+@media print{.model-display{display:none!important}.model-canvas-active .story-page .artwork{visibility:visible}}
+
+.model-decoders{position:absolute;left:-10000px;top:0;width:2px;height:2px;overflow:hidden;pointer-events:none;opacity:.01}.model-decoders video{width:2px;height:2px}
+
+/* 两个上方关键词围绕原锚点随模型媒体时钟呼吸，不改变旋转和位置。 */
+.k1,.k2{transform-origin:center center}
+/* 尾页参考小王子：保存与重看两个并排按钮。 */
+.share-actions{left:38px;right:38px;width:auto;top:752px;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:12px}
+.share-actions .primary{width:174px;height:58px;min-width:0;font-size:14px;padding:0}
+.share-actions .restart{display:inline-flex;align-items:center;justify-content:center;width:142px;height:40px;padding:0;border:1.5px solid #2162f2;border-radius:24px;background:#ffffff65;color:#2162f2;font-size:14px;font-weight:600}
+
+/* 尾页双按钮靠近分享卡片下缘。 */
+.share-actions{top:691px}
+/* 分享尾页：居中文案，参考图白/红双按钮，整体加大。 */
+.share-copy{text-align:center;left:56px;right:56px}
+.share-actions{left:28px;right:28px;gap:14px;top:695px}
+.share-actions .primary,.share-actions .restart{width:172px;height:50px;min-height:50px;min-width:0;padding:0;border:0;border-radius:28px;font-size:16px;line-height:1.2;font-weight:600;box-shadow:none;display:inline-flex;align-items:center;justify-content:center}
+.share-actions .primary{background:#fff;color:#293a38}
+.share-actions .primary::after{display:none!important}
+.share-actions .restart{background:#ff315d;color:#fff}
+
+/* 原尺寸参考图局部覆盖，只替换卡片顶部du熊掌。 */
+.share-du-patch{position:absolute;inset:0;width:414px;height:896px;object-fit:fill;clip-path:inset(8.7% 32% 79% 32%);pointer-events:none;z-index:2}
+
+/* 恢复原有百度 Logo。 */
+.baidu-logo{width:96px;height:auto;object-fit:contain;border-radius:0}
+
+/* 生成的透明毛毡底图，保留原按钮文字与点击区域。 */
+.share-actions .primary,.share-actions .restart{background-color:transparent;background-repeat:no-repeat;background-position:center;background-size:100% 100%;overflow:visible}
+.share-actions .primary{background-image:url('assets/button-felt-white.png')}
+.share-actions .restart{background-image:url('assets/button-felt-red.png')}
+
+/* 固定页眉为 App 图标，视频中的毛毡 du 熊掌保留。 */
+.baidu-logo{width:40px;height:40px;object-fit:contain;border-radius:9px}
+.share-copy .share-felt-title{font-size:0;line-height:0;margin-top:12px}
+.share-felt-title img{display:block;width:100%;height:auto;object-fit:contain}
+
+.keyword-title .curiosity-felt-title{font-size:0;line-height:0;margin-top:14px;width:230px}
+.curiosity-felt-title img{display:block;width:100%;height:auto;object-fit:contain}
+/* 关键词毛毡标题加大并调为亮蓝色，保留纤维明暗。 */
+.keyword-title .curiosity-felt-title{width:270px}
+.curiosity-felt-title img{filter:brightness(1.25) saturate(1.12)}
+
+/* AI 原稿横版 Logo，浅色天空采用深色字；保持原比例。 */
+.baidu-logo{width:112px;height:auto;object-fit:contain;border-radius:0}
+
+/* 黄色版本使用生成素材原色。 */
+.curiosity-felt-title img{filter:none}

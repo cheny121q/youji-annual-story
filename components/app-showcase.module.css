@@ -1,0 +1,169 @@
+.stage {
+  isolation: isolate;
+  background-color: #0a0a0a;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #0a0a0a, transparent 18%, transparent 82%, #0a0a0a);
+}
+
+.content {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --muted: #171717;
+  --muted-foreground: #bcbfc8;
+  --border: #ffffff26;
+}
+
+.leftCopy {
+  padding-top: 24px;
+}
+
+.brandFrame {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  margin-bottom: 24px;
+}
+
+.caseLogo {
+  width: auto;
+  height: 32px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.ruliuLogo {
+  filter: brightness(0) invert(1);
+}
+
+.caseTitle {
+  min-height: 75px;
+}
+
+.caseDescription {
+  min-height: 72px;
+}
+
+.caseControls {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.caseControl {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 12px;
+  background: rgb(10 10 10 / 18%);
+  color: #fafafa;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.caseControl:hover:not(:disabled) {
+  background: rgb(255 255 255 / 12%);
+  border-color: #fff;
+}
+
+.caseControl:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.caseControl:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.sideAside {
+  padding-top: 80px;
+}
+
+.asideContent {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.asideCard {
+  width: 100%;
+  min-height: 112px;
+}
+
+.asideDescription {
+  min-height: 42px;
+  line-height: 21px;
+}
+
+@media (min-width: 1280px) {
+  .caseTitle { min-height: 45px; }
+}
+
+.mobileStage {
+  position: relative;
+  margin-inline: -20px;
+  padding: 24px 20px 60px;
+}
+
+.demoNote {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  z-index: 2;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 40px;
+  transform: translateX(-50%);
+  color: rgb(255 255 255 / 60%);
+  font-size: 12px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .demoNote {
+    bottom: 24px;
+    padding-inline: 20px;
+    font-size: 11px;
+  }
+}
+
+.interactionHint {
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+  color: #eeeef2;
+  font-size: clamp(8px, calc((100cqw - 56px) / 19), 16px);
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.hintText {
+  min-width: 0;
+  white-space: nowrap;
+}

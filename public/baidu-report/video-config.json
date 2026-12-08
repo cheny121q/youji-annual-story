@@ -1,0 +1,131 @@
+{
+  "scenes": {
+    "1": {
+      "src": "media/S01-ce46c9a72d42.mp4",
+      "id": "S01",
+      "review": "pending_user"
+    },
+    "2": {
+      "src": "media/S02-9e15999e3e5d.mp4",
+      "id": "S02",
+      "review": "pending_user"
+    },
+    "3": {
+      "src": "media/S03-052b1020291e.mp4",
+      "id": "S03",
+      "review": "pending_user"
+    },
+    "4": {
+      "src": "media/S04-31b9b28d1182.mp4",
+      "id": "S04",
+      "review": "pending_user"
+    },
+    "5": {
+      "src": "media/S05-4f9c7b144ccd.mp4",
+      "id": "S05",
+      "review": "pending_user"
+    },
+    "6": {
+      "src": "media/S06-c3acbc8de1a2.mp4",
+      "id": "S06",
+      "review": "pending_user"
+    },
+    "7": {
+      "src": "media/S07-934b0f8df0d5.mp4",
+      "id": "S07",
+      "review": "pending_user"
+    },
+    "9": {
+      "src": "media/S09-78c1d6d2ac26.mp4",
+      "id": "S09",
+      "review": "pending_user"
+    },
+    "8": {
+      "src": "media/S08-breathing-v2-578e8fa2d244.mp4",
+      "id": "S08-breathing-v2",
+      "review": "pending_user"
+    }
+  },
+  "transitions": {
+    "1-2": {
+      "src": "media/T01-1032e7f2e639.mp4",
+      "id": "T01",
+      "review": "pending_user"
+    },
+    "2-3": {
+      "src": "media/T02-ground-v4-edge-clean-v3.webm",
+      "id": "T02-ground-v4",
+      "review": "pending_user",
+      "sky_layer": true,
+      "sky_from": "blue",
+      "sky_to": "mint",
+      "settle_ms": 0,
+      "join_ms": 260,
+      "handoff_lead": 0.38,
+      "edge_revision": "nearest-interior-v3",
+      "trimmed_tail": true
+    },
+    "3-4": {
+      "src": "media/T03-ground-v6-b365c9d76a5e-edge-v3.webm",
+      "id": "T03-ground-v6",
+      "review": "pending_user",
+      "sky_layer": true,
+      "sky_from": "mint",
+      "sky_to": "mint",
+      "sky_from_asset": "assets/sky-03-clouds-v1.png",
+      "sky_to_asset": "assets/sky-04-clouds-v1.png",
+      "settle_ms": 0,
+      "join_ms": 200,
+      "handoff_lead": 0.38
+    },
+    "4-5": {
+      "src": "media/T04-ground-v6-00d62bdf6cb6-edge-v3.webm",
+      "id": "T04-ground-v6",
+      "review": "pending_user",
+      "sky_layer": true,
+      "sky_from": "mint",
+      "sky_to": "mint",
+      "sky_from_asset": "assets/sky-04-clouds-v1.png",
+      "sky_to_asset": "assets/sky-05-clouds-v1.png",
+      "settle_ms": 0,
+      "join_ms": 200,
+      "handoff_lead": 0.38
+    },
+    "5-6": {
+      "src": "media/T05-ground-v6-c3cd223883cd-edge-v3.webm",
+      "id": "T05-ground-v6",
+      "review": "pending_user",
+      "sky_layer": true,
+      "sky_from": "mint",
+      "sky_to": "mint",
+      "sky_from_asset": "assets/sky-05-clouds-v1.png",
+      "sky_to_asset": "assets/sky-06-clouds-v1.png",
+      "settle_ms": 0,
+      "join_ms": 200,
+      "handoff_lead": 0.38
+    },
+    "6-7": {
+      "src": "media/T06-ground-v6-831ed2be1208-edge-v3.webm",
+      "id": "T06-ground-v6",
+      "review": "pending_user",
+      "sky_layer": true,
+      "sky_from": "mint",
+      "sky_to": "mint",
+      "sky_from_asset": "assets/sky-06-clouds-v1.png",
+      "sky_to_asset": "assets/sky-07-clouds-v1.png",
+      "settle_ms": 0,
+      "join_ms": 200,
+      "handoff_lead": 0.38
+    },
+    "7-8": {
+      "src": "media/T07-a5c971194bcb.mp4",
+      "id": "T07",
+      "review": "pending_user"
+    },
+    "8-9": {
+      "src": "media/T08-a9fd263139c2.mp4",
+      "id": "T08",
+      "review": "pending_user"
+    }
+  }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eee1ec">
+  <meta name="description" content="2026 足迹年度报告，这一年，你走过的路，地图都记得。">
+  <link rel="icon" href="data:,">
+  <title>2026 足迹年度报告</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="license" href="MUSIC-CREDITS.md">
+  <script src="assets/poster-background.js" defer></script>
+  <script src="video.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="music.js" defer></script>
+</head>
+<body>
+  <main class="report" aria-label="2026 足迹年度报告">
+    <div class="stage">
+      <div class="design">
+        <section class="page cover" aria-labelledby="title-1">
+          <img class="artwork" src="assets/cover-blue-final.png" alt="蓝天白云下，橙色小车沿城市高架路前行" fetchpriority="high">
+          <div class="cover-copy">
+            <h1 id="title-1"><img src="assets/cover-title.png" alt="2026 足迹年度报告" width="1774" height="887"></h1>
+            <p>这一年，你走过的路，地图都记得。</p>
+          </div>
+          <button class="primary start" data-next>打开我的年度足迹</button>
+        </section>
+
+        <section class="page cities" aria-labelledby="title-2" hidden>
+          <img class="artwork" src="assets/scene-02-fit.png" alt="定位针点亮城市，蓝色路线穿过古城、桥梁与河流">
+          <div class="copy">
+            <h2 id="title-2">今年，你点亮了<span class="headline-stat"><span class="ink-line"><strong>12</strong> 座城市</span></span></h2>
+            <div class="body-copy">
+              <p>其中 <strong class="number">5</strong> 座是第一次到访。</p>
+              <p>你还在 <strong class="number">36</strong> 个地点<br>留下了打卡记录。</p>
+              <p class="memory">打开地图，<br>你还记得第一站是哪儿吗？</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="page flight" aria-labelledby="title-3" hidden>
+          <img class="artwork" src="assets/scene-03-fit.png" alt="白色飞机从机场起飞，蓝色路线延伸向远方群山">
+          <div class="copy">
+            <h2 id="title-3">这是你今年<span class="title-line">走得最远的一程</span></h2>
+            <div class="body-copy">
+              <p class="journey"><span class="digits">10</span> 月 <span class="digits">3</span> 日 · 北京 → <span class="ink-line">昆明</span></p>
+              <p>从北京起飞，到昆明落地。</p>
+              <p class="memory">这也是你第一次点亮昆明。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="page rain dark" aria-labelledby="title-4" hidden>
+          <img class="artwork" src="assets/scene-04-fit.png" alt="雨夜城市中，橙色小车起雾的车窗上画着笑脸">
+          <div class="copy">
+            <h2 id="title-4">这一年，<br>你冒雨出发了 <span class="ink-line"><strong class="title-number">10</strong> 次</span></h2>
+            <div class="body-copy">
+              <p class="journey"><span class="digits">7</span> 月 <span class="digits">18</span> 日 · <span class="digits">21:42</span></p>
+              <p>那晚，你在雨中开启了回家的导航。</p>
+              <p class="memory">还记得车窗起雾时，<br>画下的那个笑脸吗？</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="page mileage dark" aria-labelledby="title-5" hidden>
+          <img class="artwork" src="assets/scene-05-fit.png" alt="金色道路环绕城市，蓝色定位奖章在夜色里发光">
+          <div class="copy">
+            <h2 id="title-5">你把<span class="headline-stat"><span class="ink-line"><strong>6,297</strong> 公里</span></span>走成了这一年</h2>
+            <div class="body-copy">
+              <p>全年开启导航 <strong class="number">176</strong> 次，<br>累计在路上 <strong class="number">136</strong> 小时。</p>
+              <p class="memory">最远的一程去了昆明，<br>最常去的目的地还是家。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="page share" aria-labelledby="title-6" hidden>
+          <img class="artwork" src="assets/scene-06-fit.png" alt="年度足迹分享卡，地图上的蓝色导航伙伴和橙色小车">
+          <div class="share-copy">
+            <h2 id="title-6">你的年度出行人格</h2>
+            <p class="persona">「周末远行家」</p>
+            <p class="persona-description">今年第一次到访的 <strong class="number">5</strong> 座城市里，<br>有 <span class="ink-line"><strong class="number">4</strong> 座</span>是在周末点亮的。</p>
+          </div>
+          <p class="share-stats"><strong>12</strong> 座城市 <span>·</span> <strong>36</strong> 处打卡 <span>·</span> <strong>6,297</strong> 公里</p>
+          <div class="share-actions">
+            <button class="share-button share-card" id="save-card">保存足迹卡</button>
+            <button class="share-button share-video" id="save-video">保存视频</button>
+          </div>
+        </section>
+
+        <header class="report-header">
+          <img class="map-logo map-logo-color" src="assets/baidu-map-vi-tight.png" alt="百度地图">
+          <img class="map-logo map-logo-white" src="assets/baidu-map-vi-reversed.png" alt="百度地图">
+          <button id="music-toggle" class="music-toggle" aria-label="播放背景音乐" aria-pressed="false" title="背景音乐">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 23V8l14-3v15M13 12l14-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><ellipse cx="9" cy="24" rx="4.5" ry="3.2" fill="currentColor" transform="rotate(-20 9 24)"/><ellipse cx="23" cy="21" rx="4.5" ry="3.2" fill="currentColor" transform="rotate(-20 23 21)"/><path class="music-slash" d="M5 4l23 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <footer class="report-footer" hidden>
+          <button class="next" data-next><span class="swipe-mark" aria-hidden="true"></span>上滑继续</button>
+        </footer>
+      </div>
+    </div>
+  </main>
+  <audio id="background-music" loop preload="metadata" src="assets/city-sunshine.mp3"></audio>
+  <p id="status" role="status" aria-live="polite"></p>
+  <dialog id="poster-dialog" aria-labelledby="poster-title">
+    <button class="close" aria-label="关闭足迹卡">关闭</button>
+    <p id="poster-title">长按图片保存你的年度足迹</p>
+    <img id="poster-image" alt="2026年度出行人格，周末远行家">
+    <a class="primary" id="download-card" download="2026-我的年度足迹.png">下载足迹卡</a>
+  </dialog>
+</body>
+</html>

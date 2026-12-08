@@ -1,0 +1,51 @@
+/* Scene transforms never affect the text or hit targets. */
+.motion-ready #story{position:relative;overflow:hidden;scroll-snap-type:none;touch-action:none;scroll-behavior:auto}
+.motion-ready .page{position:absolute;inset:0;height:100%;visibility:hidden;pointer-events:none;overflow:hidden}
+.motion-ready .page.scene-active{visibility:visible;pointer-events:auto}
+.motion-ready .page.scene-neighbor{visibility:hidden}
+.motion-ready .page.scene-transition{visibility:visible;pointer-events:none}
+.motion-ready .page::before{pointer-events:none}
+.scene-layer{position:absolute;inset:0;pointer-events:none}
+.scene-background{z-index:0;overflow:hidden}
+.motion-ready .backdrop{z-index:0;will-change:auto}
+.scene-atmosphere{z-index:1;width:100%;height:100%;opacity:.8}
+.scene-foreground{z-index:2}
+.scene-text{z-index:3}
+.scene-controls{z-index:4}
+.scene-text .block,.scene-controls .block,.scene-controls .page-nav,.scene-controls .music-credit{pointer-events:auto}
+.motion-ready .block.reveal{transition:none!important;opacity:1;transform:none}
+.motion-ready .painted-cta .button-face,.motion-ready .music-toggle svg{animation:none!important}
+.motion-ready .scene-active .backdrop,.motion-ready .scene-transition .backdrop{will-change:transform}
+.scene-foreground img.foreground-asset{position:absolute;transform-origin:50% 85%;pointer-events:none}
+#scene-bridge{position:fixed;top:0;bottom:0;left:50%;width:min(100%,520px);transform:translateX(-50%);z-index:15;pointer-events:none;overflow:hidden;isolation:isolate}
+#scene-bridge canvas{position:absolute;inset:0;width:100%;height:100%}
+.bridge-card{position:absolute;inset:0;overflow:hidden;opacity:0;transform-origin:50% 24%;box-sizing:border-box;pointer-events:none}
+.bridge-card img{width:100%;height:100%;object-fit:cover}
+.motion-ready .page[aria-hidden=true] .block{pointer-events:none}
+.video-mode #music-toggle,.video-mode .page-nav,.video-mode .scene-controls,.video-mode #status{display:none!important}
+.motion-ready .scene-foreground .card-flourish{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.scene-atmosphere,#scene-bridge{display:none}}
+.original-art-stage,.original-art-object{position:absolute;left:0;top:0;width:750px;height:1624px;transform-origin:0 0;pointer-events:none}
+.original-art-object>img{position:absolute;inset:0;width:750px;height:1624px;user-select:none;pointer-events:none}
+.original-art-stage{will-change:transform;isolation:isolate}
+.original-art-transfer{position:absolute;inset:0;pointer-events:none}
+.original-art-transfer .original-art-object{z-index:1!important;will-change:transform}
+.original-art-object{transition:none!important;animation:none!important}
+#scene-bridge canvas{z-index:3}.original-art-transfer{z-index:2}.bridge-card{z-index:1}
+.candidate-note{position:fixed;left:max(12px,calc((100vw - 520px)/2 + 12px));bottom:12px;z-index:25;color:#fff5d2;background:#102842bb;padding:4px 7px;border-radius:4px;font:9px/1.2 'PingFang SC',sans-serif;text-decoration:none}.video-mode .candidate-note{display:none}
+/* The H5 owns paging; prevent root overflow and transient capture scrollbars. */
+html{height:100%;overflow:hidden}body.motion-ready{height:100dvh;overflow:hidden}
+html,body.motion-ready,.motion-ready *{scrollbar-width:none}html::-webkit-scrollbar,body.motion-ready::-webkit-scrollbar,.motion-ready *::-webkit-scrollbar{display:none;width:0;height:0}
+
+.scene-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;z-index:1}
+#native-video-transition{position:absolute;top:0;bottom:0;left:50%;width:min(100%,520px);transform:translateX(-50%);z-index:0;pointer-events:none;overflow:hidden;display:none}
+#native-video-transition video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#native-video-transition video[hidden]{display:none}
+.native-transition #native-video-transition{display:block}
+.native-transition .page.scene-transition{background:transparent!important}
+.native-transition .page.scene-transition::before{display:none}
+.native-transition .scene-transition .scene-background,.native-transition .scene-transition .scene-atmosphere,.native-transition .scene-transition .scene-foreground{visibility:hidden}
+.native-transition.native-card-handoff #card.scene-transition .scene-background{visibility:visible;opacity:var(--card-handoff,0)}
+.video-mode .scene-controls{display:block!important;pointer-events:none}
+.video-mode .scene-controls .button,.video-mode .scene-controls .choice,.video-mode .scene-controls .page-nav{display:none!important}
+.video-mode .scene-controls .music-credit{display:block;pointer-events:none}

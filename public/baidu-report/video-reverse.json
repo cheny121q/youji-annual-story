@@ -1,0 +1,82 @@
+{
+  "2-1": {
+    "src": "media/T01-1032e7f2e639-reverse.mp4",
+    "review": "pending_user",
+    "method": "reverse_of_generated_transition"
+  },
+  "3-2": {
+    "src": "media/T02-ground-v4-edge-clean-v3-reverse.webm",
+    "review": "pending_user",
+    "method": "reverse_of_generated_transition",
+    "sky_layer": true,
+    "sky_from": "mint",
+    "sky_to": "blue",
+    "sky_from_asset": null,
+    "sky_to_asset": null,
+    "settle_ms": 0,
+    "join_ms": 260,
+    "handoff_lead": 0.38
+  },
+  "4-3": {
+    "src": "media/T03-ground-v6-b365c9d76a5e-edge-v3-reverse.webm",
+    "review": "pending_user",
+    "method": "reverse_of_generated_transition",
+    "sky_layer": true,
+    "sky_from": "mint",
+    "sky_to": "mint",
+    "sky_from_asset": "assets/sky-04-clouds-v1.png",
+    "sky_to_asset": "assets/sky-03-clouds-v1.png",
+    "settle_ms": 0,
+    "join_ms": 200,
+    "handoff_lead": 0.38
+  },
+  "5-4": {
+    "src": "media/T04-ground-v6-00d62bdf6cb6-edge-v3-reverse.webm",
+    "review": "pending_user",
+    "method": "reverse_of_generated_transition",
+    "sky_layer": true,
+    "sky_from": "mint",
+    "sky_to": "mint",
+    "sky_from_asset": "assets/sky-05-clouds-v1.png",
+    "sky_to_asset": "assets/sky-04-clouds-v1.png",
+    "settle_ms": 0,
+    "join_ms": 200,
+    "handoff_lead": 0.38
+  },
+  "6-5": {
+    "src": "media/T05-ground-v6-c3cd223883cd-edge-v3-reverse.webm",
+    "review": "pending_user",
+    "method": "reverse_of_generated_transition",
+    "sky_layer": true,
+    "sky_from": "mint",
+    "sky_to": "mint",
+    "sky_from_asset": "assets/sky-06-clouds-v1.png",
+    "sky_to_asset": "assets/sky-05-clouds-v1.png",
+    "settle_ms": 0,
+    "join_ms": 200,
+    "handoff_lead": 0.38
+  },
+  "7-6": {
+    "src": "media/T06-ground-v6-831ed2be1208-edge-v3-reverse.webm",
+    "review": "pending_user",
+    "method": "reverse_of_generated_transition",
+    "sky_layer": true,
+    "sky_from": "mint",
+    "sky_to": "mint",
+    "sky_from_asset": "assets/sky-07-clouds-v1.png",
+    "sky_to_asset": "assets/sky-06-clouds-v1.png",
+    "settle_ms": 0,
+    "join_ms": 200,
+    "handoff_lead": 0.38
+  },
+  "8-7": {
+    "src": "media/T07-a5c971194bcb-reverse.mp4",
+    "review": "pending_user",
+    "method": "reverse_of_generated_transition"
+  },
+  "9-8": {
+    "src": "media/T08-a9fd263139c2-reverse.mp4",
+    "review": "pending_user",
+    "method": "reverse_of_generated_transition"
+  }
+}

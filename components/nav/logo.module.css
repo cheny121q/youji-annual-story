@@ -1,0 +1,85 @@
+.brand {
+  --brand-turn: 0deg;
+  --brand-wordmark: 0;
+}
+
+.plain {
+  pointer-events: none;
+}
+
+.plain .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.plain .wordmarks {
+  width: 81px;
+  height: 28px;
+}
+
+.plain .chinese { height: 28px; }
+.plain .english { height: 21px; }
+
+.brand:focus-visible {
+  --brand-turn: 180deg;
+  --brand-wordmark: 1;
+}
+
+@media (hover: hover) {
+  .brand:hover {
+    --brand-turn: 180deg;
+    --brand-wordmark: 1;
+  }
+}
+
+.icon {
+  transform: rotate(var(--brand-turn));
+  transition: transform 500ms ease-in-out;
+}
+
+.wordmarks {
+  display: grid;
+  align-items: center;
+  width: 69px;
+  height: 24px;
+}
+
+.english,
+.chinese {
+  grid-area: 1 / 1;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  transition: opacity 220ms ease-in-out 140ms;
+}
+
+.english {
+  height: 18px;
+  background-image: url("./wordmarks/youji-black.webp");
+  opacity: var(--brand-wordmark);
+}
+
+.chinese {
+  height: 24px;
+  background-image: url("./wordmarks/youji-zh-black.webp");
+  opacity: calc(1 - var(--brand-wordmark));
+}
+
+:global(.dark) .english {
+  background-image: url("./wordmarks/youji-white.webp");
+}
+
+:global(.dark) .chinese {
+  background-image: url("./wordmarks/youji-zh-white.webp");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transform: none;
+  }
+
+  .english,
+  .chinese {
+    transition: none;
+  }
+}

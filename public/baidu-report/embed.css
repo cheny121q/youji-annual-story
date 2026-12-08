@@ -1,0 +1,41 @@
+/* Keep the original design and video surface aligned while filling the phone. */
+@media screen {
+  .h5-stage,
+  .model-display {
+    width: max(calc(100vw + 2px), calc((100svh + 2px) * 414 / 896));
+    max-width: none;
+    aspect-ratio: 414 / 896;
+    height: auto;
+  }
+
+  .h5-stage {
+    box-shadow: none;
+  }
+
+  /* Anchor the brand to the phone viewport after design scaling and cropping. */
+  .report-header {
+    left: calc(207px + (24px - 50vw) / var(--scale, 1));
+    top: calc(448px + (30px - 50svh) / var(--scale, 1));
+    align-items: flex-start;
+  }
+}
+
+.share-message {
+  display: flow-root;
+}
+
+.share-copy .share-message .share-keywords {
+  margin-top: 0;
+  font-size: 19px;
+  line-height: 24px;
+}
+
+.share-copy .share-message .share-text {
+  font-size: 17px;
+  line-height: 28px;
+}
+
+.share-copy .share-message .share-wish {
+  font-size: 19px;
+  line-height: 26px;
+}

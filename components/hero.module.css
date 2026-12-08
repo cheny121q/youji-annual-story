@@ -1,0 +1,37 @@
+.title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.08em;
+  font-family: "PingFang SC", "Microsoft YaHei", var(--font-sans);
+  font-size: clamp(16px, 4.5vw, 64px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.titlePrefix {
+  margin-inline-end: 0;
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.titleArtwork {
+  flex: none;
+  height: 0.89em;
+  aspect-ratio: 4 / 1;
+  background: url("./hero-artwork/youji-title-black.webp") center / contain
+    no-repeat;
+}
+
+:global(.dark) .titleArtwork {
+  background-image: url("./hero-artwork/youji-title-white.webp");
+}
+
+.titleFinal {
+  display: flex;
+  align-items: center;
+  margin-left: 0;
+}

@@ -1,0 +1,29 @@
+.clip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.title {
+  position: absolute;
+  height: auto;
+  transform-origin: center;
+  animation: cover-breathe var(--cover-period, 2.6s) ease-in-out infinite;
+}
+
+@keyframes cover-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(var(--cover-breathe, 1.025)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title { animation: none; }
+}
