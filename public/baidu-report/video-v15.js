@@ -20,7 +20,7 @@ window.VideoStory=(()=>{
  function image(src){if(!images.has(src)){const im=new Image();im.src=src;im.decode().catch(()=>{});images.set(src,im);}return images.get(src);}
  const skies={blue:image('assets/sky-02-clouds-v1.webp'),mint:image('assets/sky-03-clouds-v1.webp')};
  function video(src){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';v.src=src;v.setAttribute('aria-hidden','true');decoderBin.append(v);v.load();return v;}
- function ready(v,ms=5000){if(v.readyState>=2&&v.videoWidth)return Promise.resolve(true);return new Promise(resolve=>{const end=ok=>{clearTimeout(timer);v.removeEventListener('loadeddata',yes);v.removeEventListener('error',no);resolve(ok)},yes=()=>end(true),no=()=>end(false),timer=setTimeout(no,ms);v.addEventListener('loadeddata',yes,{once:true});v.addEventListener('error',no,{once:true});});}
+ function ready(v,ms=5000){if(v.readyState>=2&&v.videoWidth)return Promise.resolve(true);if(opaqueTransitions&&active)void v.play().catch(()=>{});return new Promise(resolve=>{const end=ok=>{clearTimeout(timer);v.removeEventListener('loadeddata',yes);v.removeEventListener('error',no);resolve(ok)},yes=()=>end(true),no=()=>end(false),timer=setTimeout(no,ms);v.addEventListener('loadeddata',yes,{once:true});v.addEventListener('error',no,{once:true});});}
  function sky(target,palette){const im=skies[palette||'mint'];if(!im?.complete||!im.naturalWidth)return false;target.globalAlpha=1;target.drawImage(im,0,0,W,H);return true;}
  function drawScene(page,target,allowPoster=true){
   const record=videos.get(page),v=record?.video;
@@ -80,7 +80,7 @@ window.VideoStory=(()=>{
   // A timeout keeps the static scene visible; it must not discard a slow download.
   candidate.addEventListener('loadeddata',commit,{once:true});
   candidate.addEventListener('error',()=>{if(pendingScenes.get(page)?.video===candidate)pendingScenes.delete(page);candidate.remove();},{once:true});
-  if(candidate.readyState>=2)commit();
+  if(candidate.readyState>=2)commit();else if(opaqueTransitions&&active&&page===activePage()&&!document.hidden)void candidate.play().catch(()=>{});
  }
  function sync(){
   for(const [page,record]of videos){if(!config.scenes[String(page)]){record.video.pause();record.video.remove();videos.delete(page);}}
@@ -88,6 +88,8 @@ window.VideoStory=(()=>{
  }
  function update(){
   const p=activePage();if(committing===p)committing=null;
+  // Safari may stop at metadata until play() is requested, before loadeddata.
+  const pending=pendingScenes.get(p)?.video;if(opaqueTransitions&&active&&!document.hidden&&!reduced.matches&&pending)void pending.play().catch(()=>{});
   for(const [page,r]of videos){const use=bridge?(page===bridge.to&&bridge.targetStarted):page===p;
    if(use&&active&&!document.hidden&&!reduced.matches)r.video.play().catch(()=>{});else r.video.pause();}
   if(reduced.matches){cancelAnimationFrame(raf);raf=0;document.body.classList.remove('model-canvas-active');section(8)?.querySelectorAll('.k1,.k2').forEach(el=>{el.style.scale='1';if(el.dataset.breathBase)el.style.transform=el.dataset.breathBase;});}else start();warm();

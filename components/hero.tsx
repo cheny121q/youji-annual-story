@@ -2,6 +2,7 @@
 
 import { markIntroDone } from "@/lib/intro";
 import { STARTUP_SECTIONS, useStartupReadyCount } from "@/lib/startup-readiness";
+import { useWebKit } from "@/lib/loading-policy";
 import Image from "next/image";
 import { assetPath } from "@/lib/asset-path";
 
@@ -78,7 +79,7 @@ function IntroLoader({ progress, showStatus, failed }: { progress: number; showS
           const cover = HERO_DISPLAY_COVERS[(i * 3) % HERO_DISPLAY_COVERS.length];
           return (
             <motion.div key={i} initial={false} animate={shown ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }} transition={{ duration: 0.5, ease: softEase }} className="border-border/30 absolute inset-0 overflow-hidden rounded-2xl border">
-              <Image src={cover.src} alt="" width={340} height={453} unoptimized loading="eager" crossOrigin="anonymous" className="h-full w-full object-cover" />
+              <Image src={cover.src} alt="" width={340} height={453} unoptimized loading="lazy" fetchPriority="low" crossOrigin="anonymous" className="h-full w-full object-cover" />
             </motion.div>
           );
         })}
@@ -102,7 +103,9 @@ export function Hero(): ReactNode {
   const [failed, setFailed] = useState(false);
   const onGraphicsReady = useCallback(() => setGraphicsReady(true), []);
   const startupReady = useStartupReadyCount();
-  const total = HERO_DISPLAY_COVERS.length + 2 + STARTUP_SECTIONS;
+  const webkit = useWebKit();
+  const backgroundSections = webkit ? 0 : STARTUP_SECTIONS;
+  const total = HERO_DISPLAY_COVERS.length + 2 + backgroundSections;
   const revealed = prefersReducedMotion || !loading;
 
   useEffect(() => {
@@ -128,7 +131,7 @@ export function Hero(): ReactNode {
   }, []);
 
   const readiness = useRef(0);
-  useEffect(() => { readiness.current = (settled + Number(graphicsReady) + startupReady) / total; }, [settled, graphicsReady, startupReady, total]);
+  useEffect(() => { readiness.current = (settled + Number(graphicsReady) + (webkit ? 0 : startupReady)) / total; }, [settled, graphicsReady, startupReady, total, webkit]);
   useEffect(() => {
     if (revealed) return;
     const started = performance.now();

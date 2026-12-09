@@ -4,10 +4,13 @@
  const design=document.querySelector('#design'),pages=[...document.querySelectorAll('.scene')],reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let config={scenes:{},transitions:{}},current=0,active=window.parent===window,bridge=null,loading=false;
  const scenes=new Map(),bridges=new Map();
+ const webkit=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|Edg\/|OPR\/|Android/.test(navigator.userAgent);
  const allowed=()=>active&&!document.hidden&&!reduced.matches;
  function create(src,cls){const video=document.createElement('video');video.src=src;video.className=cls;video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto';video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');return video;}
  function decoded(video,timeout=2000){
   if(video.readyState>=2)return Promise.resolve(true);
+  // Request decoding before waiting: WebKit can leave preload at metadata.
+  if(webkit&&allowed())void video.play().catch(()=>{});
   return new Promise(resolve=>{let timer;const finish=ok=>{clearTimeout(timer);video.removeEventListener('loadeddata',ready);video.removeEventListener('error',error);resolve(ok);};const ready=()=>finish(true),error=()=>finish(false);video.addEventListener('loadeddata',ready,{once:true});video.addEventListener('error',error,{once:true});timer=setTimeout(error,timeout);});
  }
  function painted(video){return new Promise(resolve=>{let done=false;const timer=setTimeout(()=>{done=true;resolve();},150);if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(()=>{if(!done){clearTimeout(timer);resolve();}});else requestAnimationFrame(()=>{clearTimeout(timer);resolve();});});}

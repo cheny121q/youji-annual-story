@@ -1588,14 +1588,14 @@ const createRail = (
 
     renderer.render(scene, camera);
 
-    // Report readiness only after the visible textures and the first decoded video
-    // frame reached this render. WebKit may defer offscreen/paused media decoding.
+    // Wait for the rendered video frame when playback is allowed. A browser
+    // refusal can use the already-rendered matching first-frame poster instead.
     if (!readyReported && started && open === 1) {
       const center = Math.round(pos);
       const coversReady = Array.from({ length: reachSide * 2 + 1 }, (_, offset) => pictures[wrap(center + offset - reachSide)])
         .every(picture => picture?.uploaded);
       const media = pictures[wrap(center)]?.motion;
-      const frameReady = !media || media.config.pending || reduced ||
+      const frameReady = !media || media.config.pending || media.blocked || reduced ||
         media.video.readyState >= 2 && !media.video.seeking && (media.playedFor ?? 0) >= 1 / 30;
       if (coversReady && frameReady) {
         readyReported = true;

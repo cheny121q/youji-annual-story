@@ -2,6 +2,7 @@
    Only active scenes play. Deterministic export seeks the same media clock. */
 (() => {
 'use strict';const records=new Map();
+const webkit=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|Edg\/|OPR\/|Android/.test(navigator.userAgent);
 function attach(scene){
  if(new URLSearchParams(location.search).get('layers')==='pilot')return;
  const entry=window.RECAP_VIDEO_ASSETS?.[scene.p.id];if(!entry?.src)return;
@@ -11,11 +12,11 @@ function attach(scene){
   let settled=false;const finish=value=>{if(!settled){settled=true;clearTimeout(timer);resolve(value);}};
   const restore=()=>{record.ready=false;video.style.opacity='0';scene.p.dataset.backgroundMode='image';scene.foreground.querySelectorAll('.card-surface,.card-flourish').forEach(e=>e.style.visibility='');finish(false);};
   let timer;record.load=()=>{if(record.started)return;record.started=true;timer=setTimeout(()=>finish(false),25000);video.preload='auto';if(scene.bg.getAttribute('src'))video.poster=scene.bg.src;video.src=entry.src;video.load();};
-  video.addEventListener('loadeddata',()=>{record.ready=true;video.style.opacity='1';scene.p.dataset.backgroundMode='video';if(scene.p.id==='card')scene.foreground.querySelectorAll('.card-surface,.card-flourish').forEach(e=>e.style.visibility='hidden');finish(true);},{once:true});
+  video.addEventListener('loadeddata',()=>{record.ready=true;if(webkit&&(!record.active||!window.RecapMotion?.state().playing))video.pause();video.style.opacity='1';scene.p.dataset.backgroundMode='video';if(scene.p.id==='card')scene.foreground.querySelectorAll('.card-surface,.card-flourish').forEach(e=>e.style.visibility='hidden');finish(true);},{once:true});
   video.addEventListener('error',restore);scene.background.append(video);
  });
 }
-function prepare(id){const r=records.get(id);if(!r)return Promise.resolve(false);r.load?.();return r.scene.videoReady;}
+function prepare(id){const r=records.get(id);if(!r)return Promise.resolve(false);r.load?.();if(webkit&&!r.ready)void r.video.play().catch(()=>{});return r.scene.videoReady;}
 function prepareAll(){return Promise.all([...records.keys()].map(prepare));}
 function setActive(ids){
  for(const id of ids)prepare(id);

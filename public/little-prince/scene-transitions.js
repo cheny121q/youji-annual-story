@@ -2,6 +2,7 @@
    Each reverse clip is pre-rendered, rather than attempting negative playbackRate. */
 (() => {
 'use strict';let host,active=null;const cache=new Map();
+const webkit=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|Edg\/|OPR\/|Android/.test(navigator.userAgent);
 function config(a,b){const map=window.RECAP_TRANSITION_ASSETS||{};if(map[a+':'+b])return {...map[a+':'+b],key:a+':'+b};const r=map[b+':'+a];return r&&r.reverse_src?{...r,src:r.reverse_src,key:a+':'+b}:null;}
 function init(story){host=document.createElement('div');host.id='native-video-transition';host.setAttribute('aria-hidden','true');story.prepend(host);}
 async function prepare(a,b){
@@ -10,7 +11,7 @@ async function prepare(a,b){
  if(cache.has(entry.key))return cache.get(entry.key).promise;
  const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';v.controls=false;
  const r={entry,video:v,ready:false};cache.set(entry.key,r);v.hidden=true;host.append(v);
- r.promise=new Promise(resolve=>{const timer=setTimeout(()=>resolve(false),30000);v.addEventListener('loadeddata',()=>{r.ready=true;clearTimeout(timer);resolve(true);},{once:true});v.addEventListener('error',()=>{clearTimeout(timer);resolve(false);},{once:true});v.src=entry.src;v.load();});return r.promise;
+ r.promise=new Promise(resolve=>{const timer=setTimeout(()=>resolve(false),30000);v.addEventListener('loadeddata',()=>{r.ready=true;if(webkit&&active!==r)v.pause();clearTimeout(timer);resolve(true);},{once:true});v.addEventListener('error',()=>{clearTimeout(timer);resolve(false);},{once:true});v.src=entry.src;v.load();if(webkit)void v.play().catch(()=>{});});return r.promise;
 }
 function hide(){document.body.classList.remove('native-transition','native-card-handoff');if(active){active.video.pause();active.video.hidden=true;active=null;}}
 function draw(a,b,p,{playing,seeking,reduced}){
