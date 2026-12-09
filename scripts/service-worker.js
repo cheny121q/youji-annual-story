@@ -5,6 +5,7 @@ const staticCache = `${prefix}-assets-v1`;
 const mediaCache = `${prefix}-media-v1`;
 const limits = { [staticCache]: 64 * 1024 * 1024, [mediaCache]: 64 * 1024 * 1024 };
 const pending = new Set();
+const webkit = /AppleWebKit/.test(self.navigator.userAgent) && !/Chrome\/|Chromium\/|Edg\/|OPR\/|Android/.test(self.navigator.userAgent);
 let trimQueue = Promise.resolve();
 
 function keyFor(url) {
@@ -109,6 +110,10 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(scope) || url.pathname.endsWith('/sw.js')) return;
+  // Keep Safari byte ranges in its native media loader and HTTP cache. Cloning
+  // streams into Cache API keeps downloads alive after a video is paused/removed,
+  // and slicing a cached response reads the entire clip for even a 2-byte probe.
+  if (webkit && /\.(?:mp4|webm|mp3|m4a)$/i.test(url.pathname)) return;
   const key = keyFor(url);
   if (!key) return;
   if (/\.(?:mp4|webm|mp3|m4a)$/i.test(url.pathname)) event.respondWith(mediaResource(event, key));
