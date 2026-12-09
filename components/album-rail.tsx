@@ -1588,14 +1588,14 @@ const createRail = (
 
     renderer.render(scene, camera);
 
-    // Wait for the rendered video frame when playback is allowed. A browser
-    // refusal can use the already-rendered matching first-frame poster instead.
+    // The composited poster is the exact video first frame. Once it has been
+    // uploaded and rendered, entry need not wait for Safari to start hidden media.
     if (!readyReported && started && open === 1) {
       const center = Math.round(pos);
       const coversReady = Array.from({ length: reachSide * 2 + 1 }, (_, offset) => pictures[wrap(center + offset - reachSide)])
         .every(picture => picture?.uploaded);
       const media = pictures[wrap(center)]?.motion;
-      const frameReady = !media || media.config.pending || media.blocked || reduced ||
+      const frameReady = !media || media.config.posterHasTitle === true || media.config.pending || media.blocked || reduced ||
         media.video.readyState >= 2 && !media.video.seeking && (media.playedFor ?? 0) >= 1 / 30;
       if (coversReady && frameReady) {
         readyReported = true;

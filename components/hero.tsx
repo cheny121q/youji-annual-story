@@ -79,7 +79,7 @@ function IntroLoader({ progress, showStatus, failed }: { progress: number; showS
           const cover = HERO_DISPLAY_COVERS[(i * 3) % HERO_DISPLAY_COVERS.length];
           return (
             <motion.div key={i} initial={false} animate={shown ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }} transition={{ duration: 0.5, ease: softEase }} className="border-border/30 absolute inset-0 overflow-hidden rounded-2xl border">
-              <Image src={cover.src} alt="" width={340} height={453} unoptimized loading="lazy" fetchPriority="low" crossOrigin="anonymous" className="h-full w-full object-cover" />
+              {shown && <Image src={cover.src} alt="" width={340} height={453} unoptimized loading="lazy" fetchPriority="low" crossOrigin="anonymous" className="h-full w-full object-cover" />}
             </motion.div>
           );
         })}
@@ -121,13 +121,14 @@ export function Hero(): ReactNode {
     });
     document.fonts.ready.then(done);
     const checkViewport = () => {
-      const rect = heroRef.current?.getBoundingClientRect();
+      const rect = heroRef.current?.querySelector("[data-hero-rail]")?.getBoundingClientRect();
       if (rect && (rect.bottom <= 0 || rect.top >= window.innerHeight)) setGraphicsReady(true);
     };
     window.addEventListener("scroll", checkViewport, { passive: true });
+    window.addEventListener("resize", checkViewport);
     const viewportCheck = window.setTimeout(checkViewport, 100);
     const statusTimer = window.setTimeout(() => setShowStatus(true), 8000);
-    return () => { cancelled = true; window.clearTimeout(statusTimer); window.clearTimeout(viewportCheck); window.removeEventListener("scroll", checkViewport); images.forEach(image => { image.onload = null; image.onerror = null; }); };
+    return () => { cancelled = true; window.clearTimeout(statusTimer); window.clearTimeout(viewportCheck); window.removeEventListener("scroll", checkViewport); window.removeEventListener("resize", checkViewport); images.forEach(image => { image.onload = null; image.onerror = null; }); };
   }, []);
 
   const readiness = useRef(0);
@@ -136,7 +137,8 @@ export function Hero(): ReactNode {
     if (revealed) return;
     const started = performance.now();
     // Estimate continues moving, but 100 means the homepage was actually prepared.
-    // In particular, no timer may declare a still-buffering Safari video ready.
+    // The rail reports a rendered exact first-frame poster or decoded video;
+    // buffering video must not hold an otherwise complete homepage hostage.
     const timer = window.setInterval(() => {
       const elapsed = performance.now() - started;
       if (readiness.current >= 1) {
@@ -179,7 +181,7 @@ export function Hero(): ReactNode {
         style={{ opacity: prefersReducedMotion ? 1 : scrollFade }}
         className="absolute inset-0 flex flex-col items-center pt-28 sm:pt-32"
       >
-        <div className="absolute inset-x-0 bottom-0 h-[50%] min-h-[400px]">
+        <div data-hero-rail className="absolute inset-x-0 bottom-0 h-[50%] min-h-[400px]">
           <AlbumRail
             items={HERO_DISPLAY_COVERS}
             paused={!revealed}

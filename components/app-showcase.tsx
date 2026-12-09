@@ -2,7 +2,7 @@
 
 import { assetPath } from "@/lib/asset-path";
 import { useIntroDone } from "@/lib/intro";
-import { usePrepareBackground } from "@/lib/loading-policy";
+import { usePrepareBackground, useWebKit } from "@/lib/loading-policy";
 import { decodeImages, markStartupReady, markStartupPending } from "@/lib/startup-readiness";
 
 import { SectionHeading } from "@/components/section-heading";
@@ -64,6 +64,7 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
   const [frameReady, setFrameReady] = useState(false);
   const introDone = useIntroDone();
   const prepareBackground = usePrepareBackground();
+  const webkit = useWebKit();
   const isInView = useInView(frame, { amount: 0.25 });
   const syncPlayback = () => {
     const child = frame.current?.contentWindow as DemoWindow | null;
@@ -80,13 +81,13 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
       child.document.querySelectorAll<HTMLMediaElement>("video, audio").forEach((media) => media.pause());
     }
   };
-  // Keep all case documents after loading; WebKit warms them together after
-  // the homepage's own first frame so hidden media cannot block entry.
+  // Keep visited cases, but let WebKit load only the visible active document.
+  // Four hidden reports otherwise compete with the current video on one connection.
   useEffect(() => {
-    if (!prepareBackground) return;
+    if (!prepareBackground || webkit && (!active || !isInView)) return;
     const timer = window.requestAnimationFrame(() => setLoaded(true));
     return () => window.cancelAnimationFrame(timer);
-  }, [prepareBackground]);
+  }, [prepareBackground, webkit, active, isInView]);
   const onPlaybackChange = useEffectEvent(syncPlayback);
   useEffect(() => {
     const timer = window.setTimeout(() => onPlaybackChange(), 0);
@@ -320,15 +321,19 @@ function DemoScreen({ index, active, onCaseChange }: { index: number; active: bo
 }
 
 function ShowcaseBackdrop({ active = true, index = 0 }: { active?: boolean; index?: number }): ReactNode {
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const nearViewport = useInView(backdropRef, { margin: "200px" });
+  const webkit = useWebKit();
   const reduce = useReducedMotion();
   const prepareBackground = usePrepareBackground();
   return (
     <motion.div
+      ref={backdropRef}
       aria-hidden="true"
       data-showcase-backdrop
       data-backdrop-case={index}
       className={styles.backdrop}
-      style={{ backgroundImage: prepareBackground ? CASES[index].background : undefined }}
+      style={{ backgroundImage: prepareBackground && (!webkit || active && nearViewport) ? CASES[index].background : undefined }}
       initial={false}
       animate={{ opacity: active ? 1 : 0 }}
       transition={reduce ? { duration: 0 } : CASE_TRANSITION}
@@ -529,14 +534,15 @@ export function AppShowcase(): ReactNode {
   const isDesktop = useIsDesktop(1024);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [activeCase, setActiveCase] = useState(0);
+  const webkit = useWebKit();
   const prepareBackground = usePrepareBackground();
   useEffect(() => {
-    if (!prepareBackground) return;
+    if (!prepareBackground || webkit) return;
     let cancelled = false;
     const sources = CASES.flatMap(item => [item.logo, ...[...item.background.matchAll(/url\(([^)]+)\)/g)].map(match => match[1])]);
     void decodeImages(sources).then(() => { if (!cancelled) markStartupReady("showcase"); }).catch(() => {});
     return () => { cancelled = true; markStartupPending("showcase"); };
-  }, [prepareBackground]);
+  }, [prepareBackground, webkit]);
 
   const { scrollYProgress } = useScroll({
     target: wrapperRef,

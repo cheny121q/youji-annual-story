@@ -2,7 +2,7 @@
 
 import { assetPath } from "@/lib/asset-path";
 import { decodeImages, markStartupReady, markStartupPending } from "@/lib/startup-readiness";
-import { usePrepareBackground } from "@/lib/loading-policy";
+import { usePrepareBackground, useWebKit } from "@/lib/loading-policy";
 
 import type { AlbumRailItem } from "@/components/album-rail";
 import { HERO_COVERS } from "@/components/hero";
@@ -271,14 +271,16 @@ function MarqueeRow({ shots, direction, row, activeCard, onActivate }: {
 export function Gallery(): ReactNode {
   const sectionRef = useRef<HTMLElement>(null);
   const prepareBackground = usePrepareBackground();
+  const webkit = useWebKit();
+  const nearViewport = useInView(sectionRef, { margin: "300px" });
   useEffect(() => {
-    if (!prepareBackground) return;
+    if (!prepareBackground || webkit && !nearViewport) return;
     let cancelled = false;
     void decodeImages([...ROW_A, ...ROW_B].map(shot => shot.poster)).then(() => {
       if (!cancelled) markStartupReady("gallery");
     }).catch(() => {});
     return () => { cancelled = true; markStartupPending("gallery"); };
-  }, [prepareBackground]);
+  }, [prepareBackground, webkit, nearViewport]);
   const visible = useInView(sectionRef);
   const [activeCard, setActiveCard] = useState<string | null>(null);
   const onActivate = useCallback<Activate>((id, active) => {
