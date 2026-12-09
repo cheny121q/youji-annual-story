@@ -63,7 +63,8 @@
       "join_ms": 260,
       "handoff_lead": 0.38,
       "edge_revision": "nearest-interior-v3",
-      "trimmed_tail": true
+      "trimmed_tail": true,
+      "opaque_src": "media/T02-ground-v4-edge-clean-v3-opaque.mp4"
     },
     "3-4": {
       "src": "media/T03-ground-v6-b365c9d76a5e-edge-v3.webm",
@@ -76,7 +77,8 @@
       "sky_to_asset": "assets/sky-04-clouds-v1.webp",
       "settle_ms": 0,
       "join_ms": 200,
-      "handoff_lead": 0.38
+      "handoff_lead": 0.38,
+      "opaque_src": "media/T03-ground-v6-b365c9d76a5e-edge-v3-opaque.mp4"
     },
     "4-5": {
       "src": "media/T04-ground-v6-00d62bdf6cb6-edge-v3.webm",
@@ -89,7 +91,8 @@
       "sky_to_asset": "assets/sky-05-clouds-v1.webp",
       "settle_ms": 0,
       "join_ms": 200,
-      "handoff_lead": 0.38
+      "handoff_lead": 0.38,
+      "opaque_src": "media/T04-ground-v6-00d62bdf6cb6-edge-v3-opaque.mp4"
     },
     "5-6": {
       "src": "media/T05-ground-v6-c3cd223883cd-edge-v3.webm",
@@ -102,7 +105,8 @@
       "sky_to_asset": "assets/sky-06-clouds-v1.webp",
       "settle_ms": 0,
       "join_ms": 200,
-      "handoff_lead": 0.38
+      "handoff_lead": 0.38,
+      "opaque_src": "media/T05-ground-v6-c3cd223883cd-edge-v3-opaque.mp4"
     },
     "6-7": {
       "src": "media/T06-ground-v6-831ed2be1208-edge-v3.webm",
@@ -115,7 +119,8 @@
       "sky_to_asset": "assets/sky-07-clouds-v1.webp",
       "settle_ms": 0,
       "join_ms": 200,
-      "handoff_lead": 0.38
+      "handoff_lead": 0.38,
+      "opaque_src": "media/T06-ground-v6-831ed2be1208-edge-v3-opaque.mp4"
     },
     "7-8": {
       "src": "media/T07-a5c971194bcb.mp4",

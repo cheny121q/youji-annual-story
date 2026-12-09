@@ -7,6 +7,15 @@ window.VideoStory=(()=>{
  const decoderBin=document.createElement('div');decoderBin.className='model-decoders';decoderBin.setAttribute('aria-hidden','true');story.append(decoderBin);
  let config={scenes:{},transitions:{}},bridge=null,raf=0,committing=null;let active=window.parent===window;const videos=new Map(),transitions=new Map(),images=new Map(),pendingScenes=new Map();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // WebKit can decode VP9 while replacing its alpha channel with black. A
+ // precomposited H.264 clip preserves the same sky and motion on Safari/iOS.
+ const opaqueTransitions=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\/|Chromium\/|Edg\/|OPR\/|Android/.test(navigator.userAgent);
+ function compatibleTransitions(){
+  if(!opaqueTransitions)return;
+  for(const [key,clip]of Object.entries(config.transitions)){
+   if(clip.opaque_src)config.transitions[key]={...clip,src:clip.opaque_src,sky_layer:false};
+  }
+ }
  const section=p=>document.querySelector(`#page-${p}`),activePage=()=>Number(document.querySelector('.story-page:not([hidden])')?.id.split('-')[1]||1);
  function image(src){if(!images.has(src)){const im=new Image();im.src=src;im.decode().catch(()=>{});images.set(src,im);}return images.get(src);}
  const skies={blue:image('assets/sky-02-clouds-v1.webp'),mint:image('assets/sky-03-clouds-v1.webp')};
@@ -83,7 +92,7 @@ window.VideoStory=(()=>{
    if(use&&active&&!document.hidden&&!reduced.matches)r.video.play().catch(()=>{});else r.video.pause();}
   if(reduced.matches){cancelAnimationFrame(raf);raf=0;document.body.classList.remove('model-canvas-active');section(8)?.querySelectorAll('.k1,.k2').forEach(el=>{el.style.scale='1';if(el.dataset.breathBase)el.style.transform=el.dataset.breathBase;});}else start();warm();
  }
- async function poll(force=false){if(document.hidden||!active&&!force)return;try{const r=await fetch('video-config.json?t='+Date.now(),{cache:'no-store'});if(r.ok){config=await r.json();for(const clip of Object.values(config.transitions)){if(clip.sky_from_asset)image(clip.sky_from_asset);if(clip.sky_to_asset)image(clip.sky_to_asset);}try{const b=await fetch('video-reverse.json?t='+Date.now(),{cache:'no-store'});if(b.ok)Object.assign(config.transitions,await b.json());}catch{}sync();}}catch{}}
+ async function poll(force=false){if(document.hidden||!active&&!force)return;try{const r=await fetch('video-config.json?t='+Date.now(),{cache:'no-store'});if(r.ok){config=await r.json();for(const clip of Object.values(config.transitions)){if(clip.sky_from_asset)image(clip.sky_from_asset);if(clip.sky_to_asset)image(clip.sky_to_asset);}try{const b=await fetch('video-reverse.json?t='+Date.now(),{cache:'no-store'});if(b.ok)Object.assign(config.transitions,await b.json());}catch{}compatibleTransitions();sync();}}catch{}}
  async function playBridge(from,to){
   const clip=config.transitions[`${from}-${to}`];if(!active||reduced.matches||!clip||bridge)return false;
   const v=transitions.get(clip.src)||video(clip.src);transitions.set(clip.src,v);if(!await ready(v))return false;
