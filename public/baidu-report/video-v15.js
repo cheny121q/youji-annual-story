@@ -6,6 +6,7 @@ window.VideoStory=(()=>{
  const back=buffer.getContext('2d',{alpha:false}),next=incoming.getContext('2d',{alpha:false}),W=surface.width,H=surface.height;
  const decoderBin=document.createElement('div');decoderBin.className='model-decoders';decoderBin.setAttribute('aria-hidden','true');story.append(decoderBin);
  let config={scenes:{},transitions:{}},bridge=null,raf=0,committing=null;let active=window.parent===window;const videos=new Map(),transitions=new Map(),images=new Map(),pendingScenes=new Map();
+ const decodedFrames=new WeakMap();let displayedScene=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  // WebKit can decode VP9 while replacing its alpha channel with black. A
  // precomposited H.264 clip preserves the same sky and motion on Safari/iOS.
@@ -19,7 +20,12 @@ window.VideoStory=(()=>{
  const section=p=>document.querySelector(`#page-${p}`),activePage=()=>Number(document.querySelector('.story-page:not([hidden])')?.id.split('-')[1]||1);
  function image(src){if(!images.has(src)){const im=new Image();im.src=src;im.decode().catch(()=>{});images.set(src,im);}return images.get(src);}
  const skies={blue:image('assets/sky-02-clouds-v1.webp'),mint:image('assets/sky-03-clouds-v1.webp')};
- function video(src){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';v.src=src;v.setAttribute('aria-hidden','true');decoderBin.append(v);v.load();return v;}
+ function video(src){const v=document.createElement('video');
+  if(typeof v.requestVideoFrameCallback==='function'){
+   const frame={version:0};decodedFrames.set(v,frame);
+   const decoded=()=>{frame.version++;if(v.isConnected)v.requestVideoFrameCallback(decoded);};
+   v.requestVideoFrameCallback(decoded);
+  }v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';v.src=src;v.setAttribute('aria-hidden','true');decoderBin.append(v);v.load();return v;}
  function ready(v,ms=5000){if(v.readyState>=2&&v.videoWidth)return Promise.resolve(true);if(opaqueTransitions&&active)void v.play().catch(()=>{});return new Promise(resolve=>{const end=ok=>{clearTimeout(timer);v.removeEventListener('loadeddata',yes);v.removeEventListener('error',no);resolve(ok)},yes=()=>end(true),no=()=>end(false),timer=setTimeout(no,ms);v.addEventListener('loadeddata',yes,{once:true});v.addEventListener('error',no,{once:true});});}
  function sky(target,palette){const im=skies[palette||'mint'];if(!im?.complete||!im.naturalWidth)return false;target.globalAlpha=1;target.drawImage(im,0,0,W,H);return true;}
  function drawScene(page,target,allowPoster=true){
@@ -44,7 +50,19 @@ window.VideoStory=(()=>{
    target.drawImage(v,0,0,W,H);return true;
   }catch{return false;}
  }
- function present(){ctx.globalAlpha=1;ctx.drawImage(buffer,0,0);document.body.classList.add('model-canvas-active');}
+ function present(){ctx.globalAlpha=1;ctx.drawImage(buffer,0,0);document.body.classList.add('model-canvas-active');displayedScene=null;}
+ // A video clock advances between decoded frames too. Paint each decoded frame
+ // once, directly into the persistent display; keep RAF for the timed handoff.
+ function presentScene(page){
+  const v=videos.get(page)?.video,frame=v&&decodedFrames.get(v);
+  const playable=v&&v.readyState>=2&&v.videoWidth&&!v.seeking;
+  const source=playable?v:section(page)?.querySelector('.artwork')?.getAttribute('src');
+  const version=playable?(frame?.version??Symbol()):0;
+  if(displayedScene?.page===page&&displayedScene.source===source&&displayedScene.version===version)return;
+  if(drawScene(page,ctx)){
+   displayedScene={page,source,version};document.body.classList.add('model-canvas-active');
+  }
+ }
  function animate(now){
   raf=0;if(!active||document.hidden||reduced.matches)return;
   if(bridge){
@@ -62,7 +80,7 @@ window.VideoStory=(()=>{
      }
     }else present();
    }
-  }else if(drawScene(committing||activePage(),back))present();
+  }else presentScene(committing||activePage());
   raf=requestAnimationFrame(animate);
  }
  function start(){if(!raf&&active&&!document.hidden&&!reduced.matches)raf=requestAnimationFrame(animate);}
